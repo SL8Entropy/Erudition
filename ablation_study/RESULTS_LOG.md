@@ -42,9 +42,9 @@ Seed-3 round (added 2026-11-28 at the supervisor's request; arms A and B only):
 
 | # | Recipe | Arm | Seed | Finished (date) | Laptop | Reported | Last | **Late avg** | Reference | Δ late avg | k\* | Bootstrap % | Notes |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 17 | `small_s3` | A0 | 3 | | D | | | | — | — | — | — | |
-| 18 | `x_slope_s3` | A1 | 3 | | D | | | | `small_s3` | | | | |
-| 19 | `cnx_fastvit_s3` | B0 | 3 | | B | | | | — | — | — | — | |
+| 17 | `small_s3` | A0 | 3 | 2026-11-28 | D | 4.826 | 4.903 | **4.940** | — | — | — | — | picked ep 140 (raw 4.853); late sd 0.045; flattery 0.087 |
+| 18 | `x_slope_s3` | A1 | 3 | 2026-11-28 | D | 4.668 | 4.775 | **4.789** | `small_s3` | −0.151 | 17 | 88.8 | Script VERDICT ACCEPT (picked-checkpoint delta −0.158, 81/155 wells better), but bootstrap < 90%. picked ep 120 (raw 4.696); late sd 0.067; flattery 0.094 |
+| 19 | `cnx_fastvit_s3` | B0 | 3 | 2026-11-28 | B | 5.090 | 5.349 | **5.330** | — | — | — | — | batch 4 × 4 (protocol). picked ep 95 (raw 5.152); late sd 0.034; flattery 0.177. `.pqt` and `cfg.pkl` not on D yet. |
 | 20 | `cnx_fastvit_kd_small_s3` | B1 | 3 | | D | | | | `cnx_fastvit_s3` | | | | |
 | 21a | `cnx_fastvit_kd_xslope_s3` | B2 | 3 | | D | | | | `cnx_fastvit_s3` | | | | |
 | 21b | ″ | B2 | 3 | | | | | | `cnx_fastvit_kd_small_s3` | | | | same run as 21a, second comparison |
