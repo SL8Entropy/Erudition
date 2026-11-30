@@ -36,7 +36,7 @@ Optional seed-2 runs from step 4 (add rows only if they are run):
 
 | # | Recipe | Arm | Seed | Finished (date) | Laptop | Reported | Last | **Late avg** | Reference | Δ late avg | k\* | Bootstrap % | Notes |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 15 | `x_slope_nocost_s2` | D1 | 2 | | D | | | | `x_slope_s2` | | | | in `queue_D_s3.bat`, last. Test k\*/bootstrap in the claimed direction (full teacher vs removal). |
+| 15 | `x_slope_nocost_s2` | D1 | 2 | 2026-11-30 | D | 4.990 | 5.051 | **5.113** | `x_slope_s2` | −0.306 | 0 | 37.5 | in `queue_D_s3.bat`, last. Test k\*/bootstrap in the claimed direction (full teacher vs removal). 2026-11-30: removing the channel is *better* on seed 2. Claimed direction (`compare_full_teacher_vs_x_slope_nocost_s2.txt`): REJECT, k\* 0, 37.5%. Arm vs reference (`compare_vs_x_slope_s2.txt`): picked-checkpoint delta −0.155, k\* 1, 62.5%, carried by well f5859199. picked ep 95 (raw 5.018); late sd 0.067; flattery 0.095. |
 
 Seed-3 round (added 2026-11-28 at the supervisor's request; arms A and B only):
 
@@ -45,9 +45,9 @@ Seed-3 round (added 2026-11-28 at the supervisor's request; arms A and B only):
 | 17 | `small_s3` | A0 | 3 | 2026-11-28 | D | 4.826 | 4.903 | **4.940** | — | — | — | — | picked ep 140 (raw 4.853); late sd 0.045; flattery 0.087 |
 | 18 | `x_slope_s3` | A1 | 3 | 2026-11-28 | D | 4.668 | 4.775 | **4.789** | `small_s3` | −0.151 | 17 | 88.8 | Script VERDICT ACCEPT (picked-checkpoint delta −0.158, 81/155 wells better), but bootstrap < 90%. picked ep 120 (raw 4.696); late sd 0.067; flattery 0.094 |
 | 19 | `cnx_fastvit_s3` | B0 | 3 | 2026-11-28 | B | 5.090 | 5.349 | **5.330** | — | — | — | — | batch 4 × 4 (protocol). picked ep 95 (raw 5.152); late sd 0.034; flattery 0.177. `.pqt` and `cfg.pkl` not on D yet. |
-| 20 | `cnx_fastvit_kd_small_s3` | B1 | 3 | | D | | | | `cnx_fastvit_s3` | | | | |
-| 21a | `cnx_fastvit_kd_xslope_s3` | B2 | 3 | | D | | | | `cnx_fastvit_s3` | | | | |
-| 21b | ″ | B2 | 3 | | | | | | `cnx_fastvit_kd_small_s3` | | | | same run as 21a, second comparison |
+| 20 | `cnx_fastvit_kd_small_s3` | B1 | 3 | 2026-11-30 | D | 5.095 | 5.122 | **5.173** | `cnx_fastvit_s3` | −0.157 | | | teacher `small_s3`. picked ep 140 (raw 5.121); late sd 0.045; flattery 0.052. Laptop hibernated 28 Nov 17:34 – 30 Nov 13:41 (lid closed on battery) between ep 35 and 40; the run resumed. k\*/bootstrap wait for B's `holdout_predictions.pqt`; the existing `compare_vs_cnx_fastvit_s3.txt` holds only a file-not-found error. |
+| 21a | `cnx_fastvit_kd_xslope_s3` | B2 | 3 | 2026-11-30 | D | 4.782 | 4.826 | **4.876** | `cnx_fastvit_s3` | −0.454 | | | teacher `x_slope_s3`. picked ep 130 (raw 4.790); late sd 0.078; flattery 0.086. k\*/bootstrap wait for B's `.pqt`; the existing `compare_vs_cnx_fastvit_s3.txt` holds only a file-not-found error. |
+| 21b | ″ | B2 | 3 | | | | | | `cnx_fastvit_kd_small_s3` | −0.297 | 18 | 99.0 | same run as 21a, second comparison. VERDICT ACCEPT, picked-checkpoint delta −0.313, 82/155 wells better |
 
 ## Inference speed and size: teacher vs deployed student (2026-11-28)
 
@@ -73,12 +73,12 @@ so the ratio within each round is the robust number.
 
 Decision rule from `PLAN.md`: every seed has the same sign, mean |Δ| ≥ 0.10 ft, and every compare shows k\* ≥ 10 and bootstrap ≥ 90%. Otherwise the verdict is "not shown".
 
-| Ablation | Comparison | Δ seed 1 | Δ seed 2 | Mean Δ | Verdict |
-|---|---|---|---|---|---|
-| A. Slope loss | A1 vs A0 | −0.020 | −0.178 | −0.099 | not shown (mean \|Δ\| 0.099 < 0.10; bootstrap 40.0% / 56.6% < 90%; k\* 0 on seed 1) |
-| B. Distillation | B1 vs B0 | −0.436 | +0.124 | −0.156 | not shown: seeds disagree in sign, so the rule asks for seeds 3 and 4. Seed 1 passes (k\* 11, 90.5%), seed 2 does not (k\* 0, 42.4%). Seed-1 reference ran at batch 2 × 8 (row 3). |
-| B. Distillation | B2 vs B0 | −0.475 | −0.301 | −0.388 | not shown: same sign and mean \|Δ\| ≥ 0.10, seed 1 passes (k\* 117, 94.3%), but seed 2 has k\* 3 (bootstrap 91.4%). Seed-1 reference ran at batch 2 × 8 (row 3). |
-| B. Slope teacher | B2 vs B1 | −0.039 | −0.425 | −0.232 | not shown (same sign, mean \|Δ\| ≥ 0.10, but k\* 3 on seed 2 and bootstrap 76.9% on seed 1) |
-| C. Synthetic wells | C1 vs A1 | +2.621 | — | +2.621 | **shown**: removing synthetic wells hurts. \|Δ\| ≥ 0.30 (one seed is enough), k\* 139, bootstrap 100% |
-| D. Mismatch channel | D1 vs A1 | +0.040 | | | not shown yet: \|Δ\| < 0.30, needs seed 2 (`x_slope_nocost_s2`); seed 1 bootstrap 51.8% |
-| D. Geo-prior channel | D2 vs A1 | +3.906 | — | +3.906 | **shown**: removing the geo-prior channel hurts. \|Δ\| ≥ 0.30 (one seed is enough), k\* 146, bootstrap 100% |
+| Ablation | Comparison | Δ seed 1 | Δ seed 2 | Δ seed 3 | Mean Δ | Verdict |
+|---|---|---|---|---|---|---|
+| A. Slope loss | A1 vs A0 | −0.020 | −0.178 | −0.151 | −0.116 | not shown: same sign on 3 seeds and mean \|Δ\| ≥ 0.10, but k\* 0 on seed 1 and bootstrap 40.0% / 56.6% / 88.8%, all < 90% |
+| B. Distillation | B1 vs B0 | −0.436 | +0.124 | −0.157 | −0.156 | not shown: seeds disagree in sign. Seed 1 passes (k\* 11, 90.5%), seed 2 does not (k\* 0, 42.4%), seed 3 waits for B's `.pqt`. Seed-1 reference ran at batch 2 × 8 (row 3). |
+| B. Distillation | B2 vs B0 | −0.475 | −0.301 | −0.454 | −0.410 | not shown: same sign on 3 seeds and mean \|Δ\| ≥ 0.10, seed 1 passes (k\* 117, 94.3%), seed 2 has k\* 3 (91.4%), seed 3 waits for B's `.pqt`. Seed-1 reference ran at batch 2 × 8 (row 3). |
+| B. Slope teacher | B2 vs B1 | −0.039 | −0.425 | −0.297 | −0.254 | not shown: same sign on 3 seeds and mean \|Δ\| ≥ 0.10, seed 3 passes (k\* 18, 99.0%), but seed 1 bootstrap 76.9% and seed 2 k\* 3 |
+| C. Synthetic wells | C1 vs A1 | +2.621 | — | — | +2.621 | **shown**: removing synthetic wells hurts. \|Δ\| ≥ 0.30 (one seed is enough), k\* 139, bootstrap 100% |
+| D. Mismatch channel | D1 vs A1 | +0.040 | −0.306 | — | −0.133 | not shown: seeds disagree in sign (removal is better on seed 2, carried by one well); the rule would ask for seeds 3 and 4 |
+| D. Geo-prior channel | D2 vs A1 | +3.906 | — | — | +3.906 | **shown**: removing the geo-prior channel hurts. \|Δ\| ≥ 0.30 (one seed is enough), k\* 146, bootstrap 100% |
