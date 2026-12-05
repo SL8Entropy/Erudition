@@ -1,0 +1,98 @@
+{
+  "geo_prior": {
+    "value": 11.571564584301505,
+    "metric": "pooled RMSE, no training",
+    "source": "kaggle_1st_place/solution/results/0801_V2_ep150/holdout_metrics.json"
+  },
+  "pf_X_pf": {
+    "value": 28.976954308700304,
+    "metric": "pooled RMSE, no training",
+    "source": "kaggle2ndplace/runs/X_pf/pf_metrics.json"
+  },
+  "pf_X_pf_fixed": {
+    "value": 18.673333480629903,
+    "metric": "pooled RMSE, no training",
+    "source": "kaggle2ndplace/runs/X_pf_fixed/pf_metrics.json"
+  },
+  "pf_X_pf_cal": {
+    "value": 15.844543846388994,
+    "metric": "pooled RMSE, no training",
+    "source": "kaggle2ndplace/runs/X_pf_cal/pf_metrics.json"
+  },
+  "pf_X_pf_final": {
+    "value": 13.072322793987919,
+    "metric": "pooled RMSE, no training",
+    "source": "kaggle2ndplace/runs/X_pf_final/pf_metrics.json"
+  },
+  "pf_X_sibfull_w0_r1": {
+    "value": 12.733111481136325,
+    "metric": "pooled RMSE, no training",
+    "source": "kaggle2ndplace/runs/X_sibfull_w0_r1/pf_metrics.json"
+  },
+  "pf_X_sibfull_w0_r2": {
+    "value": 12.65197903345481,
+    "metric": "pooled RMSE, no training",
+    "source": "kaggle2ndplace/runs/X_sibfull_w0_r2/pf_metrics.json"
+  },
+  "pf_X_sibfull_w075_r1": {
+    "value": 12.07734352595184,
+    "metric": "pooled RMSE, no training",
+    "source": "kaggle2ndplace/runs/X_sibfull_w075_r1/pf_metrics.json"
+  },
+  "pf_X_sibfull_w075_r2": {
+    "value": 11.95029701498257,
+    "metric": "pooled RMSE, no training",
+    "source": "kaggle2ndplace/runs/X_sibfull_w075_r2/pf_metrics.json"
+  },
+  "anchorcnn_s1": {
+    "last_tta8": 6.024079175206055,
+    "last_1phase": 6.431156184605258,
+    "late_avg_1phase": 6.2014875,
+    "late_epochs": [
+      84,
+      89,
+      94,
+      99,
+      104,
+      109,
+      114,
+      119
+    ],
+    "metric": "last = model_last (no test-set picking); late_avg_1phase = mean of single-phase holdout evals, epochs 80-119 of 120",
+    "source": "kaggle2ndplace/runs/C_s1/train.log, holdout_metrics.json"
+  },
+  "anchorcnn_s2": {
+    "last_tta8": 6.565165233320333,
+    "last_1phase": 6.690296398394039,
+    "late_avg_1phase": 6.3759875,
+    "late_epochs": [
+      84,
+      89,
+      94,
+      99,
+      104,
+      109,
+      114,
+      119
+    ],
+    "metric": "last = model_last (no test-set picking); late_avg_1phase = mean of single-phase holdout evals, epochs 80-119 of 120",
+    "source": "kaggle2ndplace/runs/C_s2/train.log, holdout_metrics.json"
+  },
+  "anchorcnn_s3": {
+    "last_tta8": 6.199565201495869,
+    "last_1phase": 6.415207497369384,
+    "late_avg_1phase": 6.36765,
+    "late_epochs": [
+      84,
+      89,
+      94,
+      99,
+      104,
+      109,
+      114,
+      119
+    ],
+    "metric": "last = model_last (no test-set picking); late_avg_1phase = mean of single-phase holdout evals, epochs 80-119 of 120",
+    "source": "kaggle2ndplace/runs/C_s3/train.log, holdout_metrics.json"
+  }
+}

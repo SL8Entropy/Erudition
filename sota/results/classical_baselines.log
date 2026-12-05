@@ -1,0 +1,11 @@
+loaded 120 tune + 155 holdout wells in 13s
+dip tuned: window 100 ft, shrink 0.0  (train 14.086)
+  dp lam 0.5: train 20.230  (108s)
+  dp lam 2.0: train 16.515  (53s)
+  dp lam 8.0: train 14.061  (49s)
+  dp lam 32.0: train 14.015  (46s)
+  dp lam 128.0: train 14.361  (47s)
+HOLDOUT const  pooled 15.140 ft  (rows 754122, median well 10.22)
+HOLDOUT flat   pooled 107.187 ft  (rows 754122, median well 86.39)
+HOLDOUT dip    pooled 15.140 ft  (rows 754122, median well 10.22)
+HOLDOUT dp     pooled 14.901 ft  (rows 754122, median well 9.98)
