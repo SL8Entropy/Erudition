@@ -1,0 +1,353 @@
+<title>Erudition Ablation Report</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one 760px reading column; wide tables and charts scroll inside their own frames. */
+:root {
+  --bg: #f5f7f5; --surface: #ffffff; --fg: #1a211f; --muted: #5a6662; --rule: #d6dcd8; --band: #e9eeeb;
+  --accent: #1d6b73;
+  --s1: #1d6b73; --s2: #a2661a; --s3: #5b4fa3; --s4: #7d8682;
+  --good: #2c7a4b; --bad: #b0402d; --pend: #86691a;
+  --good-bg: #e3f1e8; --bad-bg: #f7e6e2; --pend-bg: #f4eedb; --none-bg: #eceeed;
+  --f-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #111614; --surface: #171e1b; --fg: #e3e9e6; --muted: #98a49f; --rule: #2b3431; --band: #1d2522;
+  --accent: #5db3bc; --s1: #5db3bc; --s2: #d9a04a; --s3: #a197e8; --s4: #8f9994;
+  --good: #6cc08d; --bad: #e57560; --pend: #d6b45a;
+  --good-bg: #1b3326; --bad-bg: #3a221d; --pend-bg: #342d17; --none-bg: #222a27; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #111614; --surface: #171e1b; --fg: #e3e9e6; --muted: #98a49f; --rule: #2b3431; --band: #1d2522;
+  --accent: #5db3bc; --s1: #5db3bc; --s2: #d9a04a; --s3: #a197e8; --s4: #8f9994;
+  --good: #6cc08d; --bad: #e57560; --pend: #d6b45a;
+  --good-bg: #1b3326; --bad-bg: #3a221d; --pend-bg: #342d17; --none-bg: #222a27; color-scheme: dark }
+
+body { background: var(--bg); color: var(--fg); font: 15px/1.6 var(--f-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+main { max-width: 760px; margin: 0 auto; padding-block: 40px 80px; display: flex; flex-direction: column; gap: 44px; }
+section { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+h1, h2, h3 { font-family: var(--f-display); font-weight: 600; line-height: 1.2; text-wrap: balance; margin: 0; }
+h1 { font-size: 2rem; letter-spacing: -0.01em; }
+h2 { font-size: 1.3rem; padding-top: 6px; border-top: 1px solid var(--rule); padding-block-start: 18px; }
+h3 { font-size: 1.02rem; }
+p { margin: 0; max-width: 66ch; }
+ul, ol { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; max-width: 66ch; }
+code, .mono { font-family: var(--f-mono); font-size: 0.86em; }
+.eyebrow { font: 500 0.72rem var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.lede { font-size: 1.05rem; color: var(--fg); }
+.meta { display: flex; flex-wrap: wrap; gap: 6px 18px; color: var(--muted); font-size: 0.85rem; }
+.muted { color: var(--muted); }
+.frame { overflow-x: auto; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 0.86rem; }
+th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font: 500 0.7rem var(--f-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); background: var(--band); white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+td.num, th.num { text-align: right; font-family: var(--f-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.key { font-weight: 600; }
+.pill { display: inline-block; font: 500 0.72rem var(--f-mono); padding: 2px 8px; border-radius: 99px; white-space: nowrap; }
+.p-good { background: var(--good-bg); color: var(--good); }
+.p-bad { background: var(--bad-bg); color: var(--bad); }
+.p-pend { background: var(--pend-bg); color: var(--pend); }
+.p-none { background: var(--none-bg); color: var(--muted); }
+.neg { color: var(--good); } .pos { color: var(--bad); }
+.rule-box { border-left: 3px solid var(--accent); padding: 10px 14px; background: var(--surface); border-radius: 0 6px 6px 0; display: flex; flex-direction: column; gap: 6px; }
+.findings { list-style: none; padding: 0; gap: 14px; max-width: none; }
+.findings li { display: grid; grid-template-columns: 7.5rem 1fr; gap: 12px; align-items: start; }
+.findings li > div { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+@media (max-width: 520px) { .findings li { grid-template-columns: 1fr; gap: 4px; } }
+.chart svg { display: block; width: 100%; height: auto; }
+.chart text { fill: var(--muted); font: 11px var(--f-mono); }
+.chart .lab { fill: var(--fg); font: 500 12px var(--f-body); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.8rem; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 18px; height: 0; border-top: 2.5px solid; display: inline-block; }
+.sw.dash { border-top-style: dashed; }
+.sw.dot { border-top-style: dotted; }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+@media (max-width: 640px) { .grid2 { grid-template-columns: 1fr; } }
+.panel { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.caption { font-size: 0.82rem; color: var(--muted); }
+</style>
+
+<main>
+  <header style="display:flex;flex-direction:column;gap:12px">
+    <div class="eyebrow">TVT prediction · IEEE TGRS ablation study</div>
+    <h1>Erudition Ablation Report</h1>
+    <p class="lede">Thirteen 150-epoch runs on four laptops test the four things the paper claims matter: the slope loss, distillation from a slope-loss teacher, synthetic training wells, and two input channels. Every number below comes from the run folders in <code>ablation_study/pipeline/results/</code>.</p>
+    <div class="meta">
+      <span>30 Nov 2026</span>
+      <span>Code commit <span class="mono">d54de1b</span> or later on every laptop</span>
+      <span>19 runs, all compares done</span>
+      <span>Seeds 1–3 for A and B</span>
+    </div>
+  </header>
+
+  <section>
+    <h2>Final verdicts</h2>
+    <p>Δ is the late-average RMSE of the arm minus its reference, at the same seed. Negative means the arm is better. A verdict needs the paper's full rule (below). Two ablations meet it. The final model's gain over no teacher holds on seeds 1 and 3 but rests on two wells on seed 2, so under the strict rule it is "not shown".</p>
+    <div class="frame">
+      <table>
+        <thead><tr><th>Ablation</th><th>Comparison</th><th class="num">Δ seed 1</th><th class="num">Δ seed 2</th><th class="num">Δ seed 3</th><th class="num">Mean Δ</th><th>Verdict</th></tr></thead>
+        <tbody>
+          <tr><td class="key">A. Slope loss</td><td>A1 vs A0</td><td class="num neg">−0.020</td><td class="num neg">−0.178</td><td class="num neg">−0.151</td><td class="num neg">−0.116</td><td><span class="pill p-none">not shown</span> <span class="muted">bootstrap &lt; 90%</span></td></tr>
+          <tr><td class="key">B. Distillation</td><td>B1 vs B0</td><td class="num neg">−0.436</td><td class="num pos">+0.124</td><td class="num neg">−0.157</td><td class="num neg">−0.156</td><td><span class="pill p-none">not shown</span> <span class="muted">signs disagree</span></td></tr>
+          <tr><td class="key">B. Distillation</td><td>B2 vs B0</td><td class="num neg">−0.475</td><td class="num neg">−0.301</td><td class="num neg">−0.454</td><td class="num neg">−0.410</td><td><span class="pill p-pend">2 of 3 seeds</span> <span class="muted">k* 3 on seed 2</span></td></tr>
+          <tr><td class="key">B. Slope teacher</td><td>B2 vs B1</td><td class="num neg">−0.039</td><td class="num neg">−0.425</td><td class="num neg">−0.297</td><td class="num neg">−0.254</td><td><span class="pill p-pend">1 of 3 seeds</span></td></tr>
+          <tr><td class="key">C. Synthetic wells</td><td>C1 vs A1</td><td class="num pos">+2.621</td><td class="num">—</td><td class="num">—</td><td class="num pos">+2.621</td><td><span class="pill p-good">shown</span></td></tr>
+          <tr><td class="key">D. GR-mismatch channel</td><td>D1 vs A1</td><td class="num pos">+0.040</td><td class="num neg">−0.306</td><td class="num">—</td><td class="num neg">−0.133</td><td><span class="pill p-none">not shown</span> <span class="muted">signs disagree</span></td></tr>
+          <tr><td class="key">D. Geo-prior channel</td><td>D2 vs A1</td><td class="num pos">+3.906</td><td class="num">—</td><td class="num">—</td><td class="num pos">+3.906</td><td><span class="pill p-good">shown</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="rule-box">
+      <div class="eyebrow">Decision rule (PLAN.md)</div>
+      <p>A change counts as real only if every seed has the same sign, the mean |Δ| is at least 0.10 ft, and every seed's compare step shows k* ≥ 10 and a bootstrap of at least 90%. One seed is enough when |Δ| ≥ 0.30 ft. Anything short of the rule is written "not shown", never "no effect".</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Findings</h2>
+    <ul class="findings">
+      <li><span class="pill p-good">shown</span><div><h3>Synthetic wells and the geo-prior channel carry the model</h3><p>Turning off synthetic wells costs 2.6 ft, and removing the geo-prior input costs 3.9 ft. Both pass every part of the rule: k* is 139 and 146 of 155 wells, and the full teacher wins in 100% of bootstrap draws. Without synthetic wells the model is best at epoch 30 (6.68 ft) and then gets steadily worse as it memorises the 618 training wells, ending at 7.66 ft. Without the geo-prior channel it never gets below 8.6 ft.</p></div></li>
+      <li><span class="pill p-pend">2 of 3 seeds</span><div><h3>The final model beats no teacher on every seed; the strict rule fails on seed 2 only</h3><p>The final model (B2) beats FastViT without a teacher by 0.475, 0.301 and 0.454 ft on seeds 1–3 (mean 0.410). Seeds 1 and 3 pass the rule with broad support (k* 117 and 97, bootstrap 94.3% and 94.4%). Seed 2 does not: k* is 3. Two wells, <code>e32da4ec</code> and <code>f2d4c8c9</code>, carry nearly all of that seed's gain, and the same two carry its gain over B1. The seed-1 reference was also trained at batch 2 × 8 instead of 4 × 4 (see Protocol); seeds 2 and 3 have no such caveat.</p></div></li>
+      <li><span class="pill p-none">not shown</span><div><h3>A plain teacher does not reliably help</h3><p>The student of the no-slope teacher (B1) is 0.436 ft better than no teacher on seed 1 (k* 11, bootstrap 90.5%), 0.124 ft worse on seed 2 (k* 0, 42.4%) and 0.157 ft better on seed 3 (k* 0, 52.9%). The signs disagree. Only the slope-loss teacher gives a consistent gain.</p></div></li>
+      <li><span class="pill p-none">not shown</span><div><h3>The slope loss helps on every seed, but not by enough to pass the rule</h3><p>The teacher with the slope loss is better by 0.020, 0.178 and 0.151 ft on seeds 1–3. The sign agrees on all three and the mean, 0.116 ft, clears the 0.10 bar. It still fails the rule: k* is 0 on seed 1, and the bootstraps (40.0%, 56.6%, 88.8%) all stay under 90%. October's −0.26 ft gain (seeds 7 and 11) did not reproduce.</p></div></li>
+      <li><span class="pill p-pend">1 of 3 seeds</span><div><h3>Slope teacher vs plain teacher: consistent sign, passes on seed 3 only</h3><p>B2 beats B1 by 0.039, 0.425 and 0.297 ft on seeds 1–3 (mean 0.254). Seed 3 passes cleanly (k* 18, bootstrap 99.0%). Seed 1's bootstrap is 76.9%, and seed 2's gain sits in three wells (k* 3).</p></div></li>
+      <li><span class="pill p-none">not shown</span><div><h3>The GR-mismatch channel can be removed without measurable harm</h3><p>Dropping <code>gr_abs_diff</code> changes the late average by +0.040 ft on seed 1 and −0.306 ft on seed 2: on seed 2 the model is <i>better</i> without it. That gain comes from one well, <code>f5859199</code>. The signs disagree, so nothing is shown either way.</p></div></li>
+      <li><span class="pill p-bad">risk</span><div><h3>Seed-to-seed noise is about four times the planned figure</h3><p>The plan assumed a run-to-run noise of 0.10–0.13 ft, measured by re-running the same seed. Changing the seed moves a single recipe by up to 0.66 ft (table below). Seed 2 is the worst seed for every ConvNeXt run and every student, so part of the seed effect is shared and cancels inside a same-seed Δ. Even so, the Δ of one comparison varies by up to 0.56 ft between seeds. This is why effects of about 0.1–0.3 ft (ablation A, B2 vs B1) stay unresolved even with three seeds.</p></div></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Distillation: what the student buys</h2>
+    <p>The deployed model is the FastViT student, not the ConvNeXt teacher. Distillation is what lets the smaller network keep the accuracy. The table puts the two side by side.</p>
+    <div class="frame">
+      <table>
+        <thead><tr><th></th><th class="num">Teacher (ConvNeXt-small)</th><th class="num">Student (FastViT-SA12)</th><th class="num">Ratio</th></tr></thead>
+        <tbody>
+          <tr><td>Late-average RMSE, ft (seeds 1, 2, 3)</td><td class="num">5.006, 5.419, 4.789<br><span class="muted">mean 5.071</span></td><td class="num">4.916, 5.142, 4.876<br><span class="muted">mean 4.978</span></td><td class="num">student no worse</td></tr>
+          <tr><td>Same student without a teacher</td><td class="num">—</td><td class="num">5.390, 5.443, 5.330<br><span class="muted">mean 5.388</span></td><td class="num"></td></tr>
+          <tr><td>Parameters</td><td class="num">53.6 M</td><td class="num">12.2 M</td><td class="num"><b>4.4× fewer</b></td></tr>
+          <tr><td>Model file</td><td class="num">204.7 MB</td><td class="num">48.2 MB</td><td class="num"><b>4.2× smaller</b></td></tr>
+          <tr><td>Network time per well, fp32</td><td class="num">37.4–37.9 ms</td><td class="num">18.1–19.7 ms</td><td class="num"><b>≈2× faster</b></td></tr>
+          <tr><td>Network time per well, bf16</td><td class="num">42.8–49.8 ms</td><td class="num">21.7–23.8 ms</td><td class="num">≈2× faster</td></tr>
+          <tr><td>Peak GPU memory, fp32</td><td class="num">346 MiB</td><td class="num">183 MiB</td><td class="num">1.9× less</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="caption">RTX 5060 Laptop, batch 1 (one well), U-Net forward only, <code>bench_speed.py</code>. Five alternating rounds of 100 passes; the laptop heated up over the rounds, so the robust figure is the ratio within each round: median 1.8–2.4×, single rounds 1.4–3.2×. FastViT's reparameterisation accounts for about 1.4× of the student's speed. The CPU work per well (geo prior, input building, smoothing) is the same for both models and is not included, so the end-to-end gain is smaller than the network gain.</p>
+  </section>
+
+  <section>
+    <h2>Every comparison on one scale</h2>
+    <p>Each row is one comparison. Filled dots are seed 1, open dots seed 2, squares seed 3. The shaded centre band is |Δ| &lt; 0.10 ft, which the plan treats as unmeasured. The dashed lines mark the 0.30 ft one-seed bar. C1 and D2 are off the scale to the right.</p>
+    <div class="frame chart" id="forest"></div>
+    <div class="legend"><span><svg width="12" height="12"><circle cx="6" cy="6" r="5" fill="var(--accent)"/></svg>seed 1</span><span><svg width="12" height="12"><circle cx="6" cy="6" r="4.2" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.6"/></svg>seed 2</span><span><svg width="12" height="12"><rect x="2" y="2" width="8" height="8" fill="var(--s2)"/></svg>seed 3</span><span>left of zero = arm is better</span></div>
+  </section>
+
+  <section>
+    <h2>Training curves</h2>
+    <p>Holdout RMSE (raw, before smoothing) every 5 epochs, from epoch 20. The shaded strip is epochs 100–150, the window the late average is taken over. Solid lines are seed 1, dashed lines seed 2, dotted lines seed 3.</p>
+    <div class="grid2">
+      <div class="panel"><h3>A. Slope loss</h3><div class="frame chart" id="c-a"></div><div class="legend" id="l-a"></div></div>
+      <div class="panel"><h3>B. Distillation</h3><div class="frame chart" id="c-b"></div><div class="legend" id="l-b"></div></div>
+      <div class="panel"><h3>C and D. Teacher with one thing removed</h3><div class="frame chart" id="c-cd"></div><div class="legend" id="l-cd"></div></div>
+      <div class="panel"><h3>C and D, zoomed to the teacher's range</h3><div class="frame chart" id="c-cd2"></div><div class="caption">The same runs as the left panel, cropped to 4.6–6.0 ft so the GR-mismatch run is readable. The no-synthetic and no-geo-prior runs sit above this range.</div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>All nineteen runs</h2>
+    <p><b>Late avg</b> is the paper's number: the mean raw holdout RMSE over epochs 100–150. <b>Reported</b> is the epoch that scored best on the test wells, smoothed, so it is optimistic. <b>Flattery</b> is how much better that picked epoch looks than the late average. Per-well columns describe the 155 holdout wells at the reported checkpoint.</p>
+    <div class="frame">
+      <table>
+        <thead><tr><th>Run</th><th>Arm</th><th class="num">Seed</th><th>Laptop</th><th class="num">Reported</th><th class="num">Last</th><th class="num">Late avg</th><th class="num">sd</th><th class="num">Picked ep</th><th class="num">Flattery</th><th class="num">Well median</th><th class="num">Well q95</th></tr></thead>
+        <tbody id="runs"></tbody>
+      </table>
+    </div>
+    <p class="caption">The geo-prior baseline alone, with no network, scores 11.57 ft on the same holdout wells.</p>
+  </section>
+
+  <section>
+    <h2>Seed-to-seed spread</h2>
+    <div class="frame">
+      <table>
+        <thead><tr><th>Recipe</th><th class="num">Seed 1</th><th class="num">Seed 2</th><th class="num">Seed 3</th><th class="num">Range</th><th>Note</th></tr></thead>
+        <tbody>
+          <tr><td><code>small</code> (A0)</td><td class="num">5.025</td><td class="num">5.597</td><td class="num">4.940</td><td class="num">0.657</td><td class="muted">seed 2's curve swings 5.20–6.23 (sd 0.33)</td></tr>
+          <tr><td><code>x_slope</code> (A1)</td><td class="num">5.006</td><td class="num">5.419</td><td class="num">4.789</td><td class="num">0.630</td><td></td></tr>
+          <tr><td><code>cnx_fastvit</code> (B0)</td><td class="num">5.390</td><td class="num">5.443</td><td class="num">5.330</td><td class="num">0.113</td><td class="muted">seed 1 ran at batch 2 × 8</td></tr>
+          <tr><td><code>cnx_fastvit_kd_small</code> (B1)</td><td class="num">4.955</td><td class="num">5.567</td><td class="num">5.173</td><td class="num">0.612</td><td></td></tr>
+          <tr><td><code>cnx_fastvit_kd_xslope</code> (B2)</td><td class="num">4.916</td><td class="num">5.142</td><td class="num">4.876</td><td class="num">0.266</td><td class="muted">the final model; among the flattest curves (sd 0.03–0.08)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Compare-step details</h2>
+    <p>The compare step works on the reported checkpoints of the two runs, well by well. <b>k*</b> removes the wells that contribute most to the difference, one at a time, and counts how many removals it takes for the gain to disappear. <b>Bootstrap</b> redraws the 155 wells with replacement and reports how often the arm still wins. The script prints its own ACCEPT or REJECT from k* alone; the paper's rule also needs the bootstrap, so the rule column is what counts.</p>
+    <div class="frame">
+      <table>
+        <thead><tr><th>Arm vs reference</th><th class="num">Pooled Δ</th><th class="num">Wells better</th><th class="num">k*</th><th class="num">Bootstrap</th><th class="num">90% range</th><th>Script</th><th>Rule</th></tr></thead>
+        <tbody>
+          <tr><td><code>x_slope_s1</code> vs <code>small_s1</code></td><td class="num pos">+0.043</td><td class="num">82/155</td><td class="num">0</td><td class="num">40.0%</td><td class="num">−0.22 … +0.32</td><td><span class="pill p-bad">REJECT</span></td><td><span class="pill p-none">fails</span></td></tr>
+          <tr><td><code>x_slope_s2</code> vs <code>small_s2</code></td><td class="num neg">−0.028</td><td class="num">83/155</td><td class="num">16</td><td class="num">56.6%</td><td class="num">−0.32 … +0.25</td><td><span class="pill p-good">ACCEPT</span></td><td><span class="pill p-none">fails</span></td></tr>
+          <tr><td><code>kd_xslope_s1</code> vs <code>kd_small_s1</code></td><td class="num neg">−0.099</td><td class="num">84/155</td><td class="num">65</td><td class="num">76.9%</td><td class="num">−0.32 … +0.13</td><td><span class="pill p-good">ACCEPT</span></td><td><span class="pill p-none">fails</span></td></tr>
+          <tr><td><code>kd_xslope_s2</code> vs <code>kd_small_s2</code></td><td class="num neg">−0.345</td><td class="num">77/155</td><td class="num">3</td><td class="num">93.3%</td><td class="num">−0.74 … +0.03</td><td><span class="pill p-bad">REJECT</span></td><td><span class="pill p-none">fails</span></td></tr>
+          <tr><td><code>kd_small_s1</code> vs <code>cnx_fastvit_s1</code></td><td class="num neg">−0.371</td><td class="num">77/155</td><td class="num">11</td><td class="num">90.5%</td><td class="num">−0.83 … +0.07</td><td><span class="pill p-good">ACCEPT</span></td><td><span class="pill p-good">passes</span></td></tr>
+          <tr><td><code>kd_small_s2</code> vs <code>cnx_fastvit_s2</code></td><td class="num pos">+0.035</td><td class="num">79/155</td><td class="num">0</td><td class="num">42.4%</td><td class="num">−0.26 … +0.32</td><td><span class="pill p-bad">REJECT</span></td><td><span class="pill p-none">fails</span></td></tr>
+          <tr><td><code>kd_xslope_s1</code> vs <code>cnx_fastvit_s1</code></td><td class="num neg">−0.470</td><td class="num">92/155</td><td class="num">117</td><td class="num">94.3%</td><td class="num">−0.97 … +0.01</td><td><span class="pill p-good">ACCEPT</span></td><td><span class="pill p-good">passes</span></td></tr>
+          <tr><td><code>kd_xslope_s2</code> vs <code>cnx_fastvit_s2</code></td><td class="num neg">−0.310</td><td class="num">79/155</td><td class="num">3</td><td class="num">91.4%</td><td class="num">−0.69 … +0.06</td><td><span class="pill p-bad">REJECT</span></td><td><span class="pill p-none">fails</span></td></tr>
+          <tr><td>full teacher vs <code>x_slope_nosynth_s1</code></td><td class="num neg">−1.810</td><td class="num">107/155</td><td class="num">139</td><td class="num">100.0%</td><td class="num">−2.84 … −0.80</td><td><span class="pill p-good">ACCEPT</span></td><td><span class="pill p-good">passes</span></td></tr>
+          <tr><td>full teacher vs <code>x_slope_nocost_s1</code></td><td class="num neg">−0.018</td><td class="num">78/155</td><td class="num">12</td><td class="num">51.8%</td><td class="num">−0.32 … +0.30</td><td><span class="pill p-good">ACCEPT</span></td><td><span class="pill p-none">fails</span></td></tr>
+          <tr><td>full teacher vs <code>x_slope_nogeo_s1</code></td><td class="num neg">−3.584</td><td class="num">119/155</td><td class="num">146</td><td class="num">100.0%</td><td class="num">−4.60 … −2.59</td><td><span class="pill p-good">ACCEPT</span></td><td><span class="pill p-good">passes</span></td></tr>
+          <tr><td>full teacher vs <code>x_slope_nocost_s2</code></td><td class="num pos">+0.155</td><td class="num">79/155</td><td class="num">0</td><td class="num">37.5%</td><td class="num">−0.53 … +0.96</td><td><span class="pill p-bad">REJECT</span></td><td><span class="pill p-none">fails</span></td></tr>
+          <tr><td><code>x_slope_s3</code> vs <code>small_s3</code></td><td class="num neg">−0.158</td><td class="num">81/155</td><td class="num">17</td><td class="num">88.8%</td><td class="num">−0.36 … +0.06</td><td><span class="pill p-good">ACCEPT</span></td><td><span class="pill p-none">fails</span></td></tr>
+          <tr><td><code>kd_small_s3</code> vs <code>cnx_fastvit_s3</code></td><td class="num pos">+0.005</td><td class="num">82/155</td><td class="num">0</td><td class="num">52.9%</td><td class="num">−0.39 … +0.48</td><td><span class="pill p-bad">REJECT</span></td><td><span class="pill p-none">fails</span></td></tr>
+          <tr><td><code>kd_xslope_s3</code> vs <code>cnx_fastvit_s3</code></td><td class="num neg">−0.308</td><td class="num">87/155</td><td class="num">97</td><td class="num">94.4%</td><td class="num">−0.63 … +0.01</td><td><span class="pill p-good">ACCEPT</span></td><td><span class="pill p-good">passes</span></td></tr>
+          <tr><td><code>kd_xslope_s3</code> vs <code>kd_small_s3</code></td><td class="num neg">−0.313</td><td class="num">82/155</td><td class="num">18</td><td class="num">99.0%</td><td class="num">−0.58 … −0.07</td><td><span class="pill p-good">ACCEPT</span></td><td><span class="pill p-good">passes</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="caption">Pooled Δ here is between reported checkpoints, so it differs from the late-average Δ in the verdict table. For the three removal ablations, the full teacher is the "arm": the claim is that removing a component hurts, so the test asks whether the full teacher beats the run without it. The opposite-direction files (<code>compare_vs_x_slope_s1.txt</code>) say REJECT with k* 0, as expected.</p>
+  </section>
+
+  <section>
+    <h2>Protocol and data integrity</h2>
+    <ul>
+      <li><b>Same code everywhere.</b> Laptops A, B and C saved a copy of the pipeline with each run. All eight source files match laptop D's byte for byte, once Windows line endings are ignored.</li>
+      <li><b><code>check_protocol.py</code> covers all nineteen runs.</b> Each one differs from its control only in its recipe. Eighteen share 150 epochs, batch 4, gradient accumulation 4 and one worker; the script flags one, <code>cnx_fastvit_s1</code>, for batch 2 and accumulation 8, and nothing else.</li>
+      <li><b>Same holdout wells everywhere.</b> Every run scored the same 155 wells and 754,122 rows, with identical ground truth.</li>
+      <li><b>One deviation: <code>cnx_fastvit_s1</code> (laptop A) ran at batch 2 × gradient accumulation 8.</b> It sees the same 16 samples per update, but FastViT uses BatchNorm, whose statistics come from 2-sample batches here. The team kept the run. Every seed-1 Δ against B0 (−0.436 and −0.475) carries this caveat, because part of the gap could come from batch size rather than the teacher.</li>
+      <li><b>Three runs on D were paused, not restarted.</b> <code>x_slope_s1</code> sat in standby for 2 h 48 min (charger out), <code>cnx_fastvit_kd_xslope_s2</code> hibernated for about 2 h and <code>cnx_fastvit_kd_small_s3</code> for 44 h (lid closed on battery). All three resumed from memory and continued the same computation. Their curves show no break.</li>
+      <li><b>Teachers matched by seed.</b> Each student's log names the teacher it loaded: <code>results\small_s1_ep150\models.pkl</code>, <code>results\x_slope_s1_ep150\models.pkl</code>, and so on, 53.6M parameters, frozen.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Status</h2>
+    <ol>
+      <li><b>The ablation is complete.</b> All 19 runs are trained, compared and protocol-checked, and every row of <code>RESULTS_LOG.md</code> is filled.</li>
+      <li><b>Back up <code>ablation_study\pipeline\results\</code>.</b> Git does not hold the prediction and model files, so they exist only on laptop D.</li>
+      <li><b>Update CLAUDE.md's noise figure.</b> 0.10–0.13 ft is the same-seed rerun noise. Across seeds a recipe moves by up to 0.66 ft.</li>
+    </ol>
+  </section>
+</main>
+
+<script>
+const CURVES = {"cnx_fastvit_kd_small_s1":[[1,15.2424],[5,15.3774],[10,11.6019],[15,7.093],[20,6.2462],[25,5.6996],[30,5.3487],[35,5.4361],[40,5.2291],[45,5.2241],[50,5.2315],[55,5.1372],[60,5.2092],[65,5.1834],[70,5.1376],[75,5.1328],[80,5.0334],[85,5.0216],[90,5.0012],[95,5.0448],[100,4.9654],[105,5.0491],[110,4.997],[115,4.965],[120,4.9301],[125,4.9349],[130,4.9349],[135,4.9241],[140,4.941],[145,4.9364],[150,4.9242]],"cnx_fastvit_kd_small_s2":[[1,15.4052],[5,14.5756],[10,10.6366],[15,7.0695],[20,6.4433],[25,5.9045],[30,6.0998],[35,5.843],[40,5.6672],[45,5.3728],[50,5.6739],[55,5.7817],[60,5.5999],[65,5.6385],[70,5.8105],[75,5.7928],[80,5.5092],[85,5.6334],[90,5.3681],[95,5.4141],[100,5.486],[105,5.414],[110,5.5466],[115,5.661],[120,5.7404],[125,5.6414],[130,5.5622],[135,5.57],[140,5.5236],[145,5.5396],[150,5.5544]],"cnx_fastvit_kd_small_s3":[[1,15.265],[5,14.8847],[10,11.1576],[15,7.441],[20,6.9742],[25,6.3835],[30,6.0606],[35,6.0966],[40,5.6708],[45,5.5539],[50,5.5413],[55,5.4699],[60,5.4473],[65,5.5234],[70,5.4849],[75,5.4088],[80,5.5904],[85,5.2267],[90,5.206],[95,5.2838],[100,5.2335],[105,5.1858],[110,5.1995],[115,5.2607],[120,5.1878],[125,5.1851],[130,5.134],[135,5.1337],[140,5.1212],[145,5.1391],[150,5.1219]],"cnx_fastvit_kd_xslope_s1":[[1,15.2372],[5,15.6488],[10,11.3769],[15,7.4714],[20,6.8412],[25,6.0419],[30,5.7666],[35,5.8702],[40,5.6214],[45,6.0061],[50,5.5071],[55,5.2428],[60,5.364],[65,5.2123],[70,5.1357],[75,5.1446],[80,5.2922],[85,5.0843],[90,4.9296],[95,5.0424],[100,5.0227],[105,5.03],[110,4.9193],[115,4.9193],[120,4.8543],[125,4.8742],[130,4.912],[135,4.9008],[140,4.8923],[145,4.8809],[150,4.8659]],"cnx_fastvit_kd_xslope_s2":[[1,15.395],[5,14.6426],[10,11.0787],[15,7.0556],[20,6.0303],[25,5.3208],[30,5.1873],[35,5.1649],[40,5.3289],[45,5.072],[50,5.0822],[55,5.2395],[60,5.221],[65,5.0488],[70,5.0219],[75,5.1667],[80,5.083],[85,5.1245],[90,5.0364],[95,5.1064],[100,5.1494],[105,5.1673],[110,5.1992],[115,5.1818],[120,5.1456],[125,5.1539],[130,5.1192],[135,5.1103],[140,5.1016],[145,5.1139],[150,5.1237]],"cnx_fastvit_kd_xslope_s3":[[1,15.265],[5,15.077],[10,11.3139],[15,7.3911],[20,6.8943],[25,6.3714],[30,6.3155],[35,5.9636],[40,5.6651],[45,5.3569],[50,5.4232],[55,5.136],[60,5.093],[65,5.1136],[70,5.1142],[75,5.1581],[80,5.1424],[85,5.044],[90,5.0682],[95,5.0662],[100,4.9863],[105,5.0282],[110,4.9784],[115,4.8389],[120,4.8731],[125,4.8559],[130,4.7901],[135,4.8194],[140,4.8138],[145,4.8225],[150,4.8255]],"cnx_fastvit_s1":[[1,15.2442],[5,15.3187],[10,12.7761],[15,8.3377],[20,7.3881],[25,7.0549],[30,6.648],[35,6.2304],[40,6.0129],[45,6.0103],[50,5.7804],[55,5.7865],[60,5.9006],[65,5.8479],[70,5.9351],[75,5.9789],[80,5.4162],[85,5.5448],[90,5.7671],[95,5.5461],[100,5.5235],[105,5.4423],[110,5.4082],[115,5.3956],[120,5.3685],[125,5.3947],[130,5.3493],[135,5.323],[140,5.384],[145,5.3404],[150,5.3637]],"cnx_fastvit_s2":[[1,15.4136],[5,14.8766],[10,10.93],[15,7.6352],[20,6.8951],[25,6.2358],[30,5.9387],[35,6.0879],[40,5.9129],[45,5.7485],[50,5.9892],[55,6.0912],[60,6.2331],[65,5.9849],[70,5.7249],[75,5.5926],[80,5.4838],[85,5.4429],[90,5.4218],[95,5.4562],[100,5.4337],[105,5.6936],[110,5.5533],[115,5.4763],[120,5.4321],[125,5.4145],[130,5.4037],[135,5.3806],[140,5.4013],[145,5.3485],[150,5.3385]],"cnx_fastvit_s3":[[1,15.2559],[5,14.9451],[10,12.3906],[15,8.1714],[20,7.4931],[25,6.9354],[30,6.6875],[35,6.5282],[40,6.1132],[45,6.0759],[50,5.6686],[55,5.7577],[60,5.4733],[65,5.5611],[70,5.4063],[75,5.2717],[80,5.3488],[85,5.2181],[90,5.2118],[95,5.1524],[100,5.2459],[105,5.3093],[110,5.3639],[115,5.3504],[120,5.3397],[125,5.333],[130,5.3114],[135,5.3134],[140,5.329],[145,5.3798],[150,5.3486]],"small_s1":[[1,15.0298],[5,15.4495],[10,13.6854],[15,8.7248],[20,6.9122],[25,6.131],[30,5.801],[35,5.8832],[40,5.8703],[45,5.6341],[50,5.5957],[55,5.4724],[60,5.5274],[65,5.4025],[70,5.0503],[75,4.825],[80,4.9166],[85,5.171],[90,5.3785],[95,5.3846],[100,5.1232],[105,5.0168],[110,4.9205],[115,4.9819],[120,5.0413],[125,5.0685],[130,5.0861],[135,5.0338],[140,4.9916],[145,5.0107],[150,5.0024]],"small_s2":[[1,15.1976],[5,14.4265],[10,13.08],[15,9.3011],[20,7.4645],[25,6.6174],[30,6.7286],[35,6.5217],[40,6.3846],[45,5.8761],[50,5.8451],[55,6.0122],[60,6.1275],[65,5.9514],[70,5.899],[75,6.0142],[80,5.6232],[85,5.346],[90,5.5424],[95,5.7985],[100,6.2275],[105,6.0048],[110,5.4774],[115,5.7045],[120,5.806],[125,5.8805],[130,5.3233],[135,5.2998],[140,5.3719],[145,5.2727],[150,5.1994]],"small_s3":[[1,14.9598],[5,14.4739],[10,13.1753],[15,8.592],[20,6.1381],[25,5.841],[30,6.033],[35,5.7754],[40,5.5315],[45,5.6435],[50,5.6518],[55,5.395],[60,5.5766],[65,5.5499],[70,5.5394],[75,5.3295],[80,5.1698],[85,4.9986],[90,4.9307],[95,4.9143],[100,4.9583],[105,4.9851],[110,5.0077],[115,4.9359],[120,4.9929],[125,4.9565],[130,4.9445],[135,4.9046],[140,4.8531],[145,4.8974],[150,4.9028]],"x_slope_nocost_s1":[[1,15.3369],[5,15.2603],[10,13.3456],[15,9.493],[20,6.753],[25,6.5082],[30,6.5085],[35,6.1204],[40,6.0677],[45,5.9681],[50,5.6072],[55,5.3527],[60,5.2221],[65,5.3478],[70,5.1867],[75,4.9051],[80,4.8651],[85,4.8924],[90,4.92],[95,4.9376],[100,4.9245],[105,4.9687],[110,5.1672],[115,5.1311],[120,5.0501],[125,5.0256],[130,5.0557],[135,5.0753],[140,5.0528],[145,5.0179],[150,5.0267]],"x_slope_nocost_s2":[[1,15.2079],[5,14.5504],[10,13.3643],[15,8.7236],[20,6.3547],[25,6.1343],[30,5.9699],[35,5.4789],[40,5.6307],[45,5.4354],[50,5.9914],[55,5.5836],[60,5.6617],[65,5.6807],[70,5.5574],[75,5.4076],[80,5.7749],[85,5.1988],[90,5.1014],[95,5.0179],[100,5.0917],[105,5.1307],[110,5.1343],[115,5.1389],[120,5.0326],[125,5.0254],[130,5.1082],[135,5.1809],[140,5.2672],[145,5.0851],[150,5.0505]],"x_slope_nogeo_s1":[[1,15.015],[5,14.7988],[10,14.2926],[15,13.4074],[20,11.0395],[25,10.1708],[30,9.6621],[35,9.154],[40,9.5258],[45,9.1992],[50,9.2356],[55,9.3664],[60,8.9583],[65,8.7598],[70,8.7264],[75,8.7876],[80,8.6592],[85,8.599],[90,8.7975],[95,8.887],[100,8.8019],[105,8.9281],[110,9.1224],[115,9.0261],[120,8.911],[125,8.9123],[130,8.8778],[135,8.8945],[140,8.864],[145,8.8389],[150,8.8435]],"x_slope_nosynth_s1":[[1,15.0543],[5,15.1831],[10,12.7298],[15,8.4205],[20,6.9958],[25,6.8443],[30,6.6836],[35,6.9388],[40,6.7803],[45,6.8569],[50,7.102],[55,7.0619],[60,7.4068],[65,7.2464],[70,7.3258],[75,7.6626],[80,7.5679],[85,7.2025],[90,7.2647],[95,7.2518],[100,7.5255],[105,7.623],[110,7.5502],[115,7.5407],[120,7.656],[125,7.599],[130,7.688],[135,7.7345],[140,7.653],[145,7.661],[150,7.6562]],"x_slope_s1":[[1,15.04],[5,15.2757],[10,13.6274],[15,9.1323],[20,6.4548],[25,5.4029],[30,5.322],[35,5.5986],[40,5.2773],[45,5.1966],[50,5.3014],[55,5.3474],[60,5.4259],[65,5.4831],[70,5.2432],[75,5.0845],[80,5.1946],[85,5.1551],[90,5.1044],[95,5.2125],[100,5.0524],[105,5.2277],[110,5.5367],[115,4.9126],[120,4.8544],[125,4.8844],[130,4.9336],[135,4.9479],[140,4.8953],[145,4.907],[150,4.909]],"x_slope_s2":[[1,15.1947],[5,14.2254],[10,13.015],[15,9.2429],[20,7.1105],[25,6.6018],[30,6.0305],[35,5.9539],[40,5.9612],[45,5.5631],[50,5.6287],[55,5.713],[60,6.0062],[65,5.4954],[70,5.8552],[75,5.4606],[80,5.1942],[85,5.1794],[90,5.1767],[95,5.2402],[100,5.4655],[105,5.3812],[110,5.2954],[115,5.3506],[120,5.3948],[125,5.6211],[130,5.4733],[135,5.42],[140,5.4326],[145,5.4189],[150,5.3585]],"x_slope_s3":[[1,14.8939],[5,14.3393],[10,13.2784],[15,9.2525],[20,6.501],[25,6.6784],[30,6.0995],[35,6.111],[40,5.9163],[45,5.5213],[50,5.7982],[55,5.5846],[60,5.538],[65,5.5533],[70,5.3843],[75,5.1529],[80,5.2135],[85,5.0553],[90,4.936],[95,5.0175],[100,4.9219],[105,4.7643],[110,4.9027],[115,4.7205],[120,4.6956],[125,4.7213],[130,4.7812],[135,4.7992],[140,4.803],[145,4.7963],[150,4.7751]]};
+const RUNS = [
+  ["small_s1","A0",1,"D",4.778,5.002,5.025,0.052,75,0.200,2.903,9.533],
+  ["x_slope_s1","A1",1,"D",4.820,4.909,5.006,0.195,120,0.151,2.760,9.736],
+  ["cnx_fastvit_s1","B0",1,"A",5.272,5.364,5.390,0.053,135,0.067,3.048,11.544],
+  ["cnx_fastvit_kd_small_s1","B1",1,"D",4.901,4.924,4.955,0.037,135,0.031,3.068,9.865],
+  ["cnx_fastvit_kd_xslope_s1","B2",1,"D",4.803,4.866,4.916,0.056,120,0.061,2.708,10.577],
+  ["x_slope_nosynth_s1","C1",1,"C",6.630,7.656,7.626,0.063,30,0.942,3.451,12.983],
+  ["x_slope_nocost_s1","D1",1,"C",4.838,5.027,5.045,0.064,80,0.180,3.104,9.486],
+  ["x_slope_nogeo_s1","D2",1,"C",8.405,8.844,8.911,0.087,85,0.312,5.166,16.272],
+  ["small_s2","A0",2,"D",5.173,5.199,5.597,0.329,150,0.398,2.985,10.978],
+  ["x_slope_s2","A1",2,"D",5.145,5.359,5.419,0.081,90,0.243,3.040,10.774],
+  ["cnx_fastvit_s2","B0",2,"B",5.308,5.339,5.443,0.097,150,0.105,2.920,11.286],
+  ["cnx_fastvit_kd_small_s2","B1",2,"D",5.343,5.554,5.567,0.084,90,0.199,2.968,12.218],
+  ["cnx_fastvit_kd_xslope_s2","B2",2,"D",4.998,5.124,5.142,0.030,70,0.120,3.129,10.376],
+  ["x_slope_nocost_s2","D1",2,"D",4.990,5.051,5.113,0.067,95,0.095,3.014,9.823],
+  ["small_s3","A0",3,"D",4.826,4.903,4.940,0.045,140,0.087,3.063,10.090],
+  ["x_slope_s3","A1",3,"D",4.668,4.775,4.789,0.067,120,0.094,2.799,9.032],
+  ["cnx_fastvit_s3","B0",3,"B",5.090,5.349,5.330,0.034,95,0.177,3.167,10.842],
+  ["cnx_fastvit_kd_small_s3","B1",3,"D",5.095,5.122,5.173,0.045,140,0.052,2.952,9.248],
+  ["cnx_fastvit_kd_xslope_s3","B2",3,"D",4.782,4.826,4.876,0.078,130,0.086,2.846,9.711],
+];
+const f3 = v => v.toFixed(3);
+document.getElementById("runs").innerHTML = RUNS.map(r => `<tr><td><code>${r[0]}</code>${r[0]==="cnx_fastvit_s1"?' <span class="pill p-pend">batch 2×8</span>':""}</td><td>${r[1]}</td><td class="num">${r[2]}</td><td>${r[3]}</td><td class="num">${f3(r[4])}</td><td class="num">${f3(r[5])}</td><td class="num"><b>${f3(r[6])}</b></td><td class="num">${f3(r[7])}</td><td class="num">${r[8]}</td><td class="num">${f3(r[9])}</td><td class="num">${f3(r[10])}</td><td class="num">${f3(r[11])}</td></tr>`).join("");
+
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+function txt(parent, x, y, s, attrs = {}) { const t = el("text", { x, y, ...attrs }, parent); t.textContent = s; return t; }
+
+// Forest plot of Δ per comparison
+(function forest() {
+  const rows = [
+    ["A1 vs A0", "slope loss", -0.020, -0.178, -0.151],
+    ["B1 vs B0", "plain teacher", -0.436, 0.124, -0.157],
+    ["B2 vs B0", "slope teacher", -0.475, -0.301, -0.454],
+    ["B2 vs B1", "slope vs plain teacher", -0.039, -0.425, -0.297],
+    ["C1 vs A1", "no synthetic wells", 2.621, null, null],
+    ["D1 vs A1", "no GR-mismatch channel", 0.040, -0.306, null],
+    ["D2 vs A1", "no geo-prior channel", 3.906, null, null],
+  ];
+  const W = 720, L = 190, R = 70, T = 24, RH = 34, H = T + rows.length * RH + 30;
+  const lo = -0.6, hi = 0.6, x = v => L + (v - lo) / (hi - lo) * (W - L - R);
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Delta late average per comparison and seed" });
+  el("rect", { x: x(-0.1), y: T - 8, width: x(0.1) - x(-0.1), height: rows.length * RH + 4, fill: "var(--band)" }, svg);
+  for (const v of [-0.3, 0.3]) el("line", { x1: x(v), x2: x(v), y1: T - 8, y2: T + rows.length * RH - 4, stroke: "var(--muted)", "stroke-dasharray": "3 4", "stroke-width": 1 }, svg);
+  el("line", { x1: x(0), x2: x(0), y1: T - 8, y2: T + rows.length * RH - 4, stroke: "var(--fg)", "stroke-width": 1 }, svg);
+  for (const v of [-0.6, -0.3, -0.1, 0, 0.1, 0.3, 0.6]) txt(svg, x(v), H - 10, (v > 0 ? "+" : "") + v.toFixed(1), { "text-anchor": "middle" });
+  rows.forEach((r, i) => {
+    const y = T + i * RH + 10;
+    txt(svg, 12, y, r[0], { class: "lab" });
+    txt(svg, 12, y + 14, r[1]);
+    el("line", { x1: L, x2: W - R, y1: y + 2, y2: y + 2, stroke: "var(--rule)", "stroke-width": 1 }, svg);
+    [[r[2], 0], [r[3], 1], [r[4], 2]].forEach(([v, j]) => {
+      if (v === null) return;
+      const yy = y + 2 + (j - 1) * 7;
+      if (v > hi) {
+        const ax = W - R;
+        el("path", { d: `M${ax - 10} ${yy - 5} L${ax} ${yy} L${ax - 10} ${yy + 5} Z`, fill: "var(--bad)" }, svg);
+        txt(svg, ax + 6, yy + 4, "+" + v.toFixed(2), { fill: "var(--bad)", style: "fill:var(--bad)" });
+        return;
+      }
+      if (j === 2) el("rect", { x: x(v) - 4, y: yy - 4, width: 8, height: 8, fill: "var(--s2)" }, svg);
+      else el("circle", j === 0 ? { cx: x(v), cy: yy, r: 5, fill: "var(--accent)" } : { cx: x(v), cy: yy, r: 4.2, fill: "var(--surface)", stroke: "var(--accent)", "stroke-width": 1.6 }, svg);
+    });
+  });
+  document.getElementById("forest").appendChild(svg);
+})();
+
+// Training-curve panels
+function curves(id, legendId, series, ylo, yhi) {
+  const W = 360, H = 230, L = 38, R = 10, T = 10, B = 26;
+  const x = e => L + (e - 20) / 130 * (W - L - R), y = v => T + (yhi - v) / (yhi - ylo) * (H - T - B);
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img" });
+  el("rect", { x: x(100), y: T, width: x(150) - x(100), height: H - T - B, fill: "var(--band)" }, svg);
+  const step = (yhi - ylo) > 3 ? 1 : (yhi - ylo) > 1.5 ? 0.5 : 0.25;
+  for (let v = Math.ceil(ylo / step) * step; v <= yhi + 1e-9; v += step) {
+    el("line", { x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: "var(--rule)", "stroke-width": 0.8 }, svg);
+    txt(svg, L - 5, y(v) + 4, v.toFixed(step < 0.5 ? 2 : 1), { "text-anchor": "end" });
+  }
+  for (const e of [20, 50, 100, 150]) txt(svg, x(e), H - 8, e, { "text-anchor": "middle" });
+  const clip = el("clipPath", { id: id + "-clip" }, el("defs", {}, svg));
+  el("rect", { x: L, y: T, width: W - L - R, height: H - T - B }, clip);
+  const g = el("g", { "clip-path": `url(#${id}-clip)` }, svg);
+  for (const s of series) {
+    const pts = (CURVES[s.run] || []).filter(p => p[0] >= 20);
+    el("polyline", { points: pts.map(p => `${x(p[0]).toFixed(1)},${y(p[1]).toFixed(1)}`).join(" "), fill: "none", stroke: s.color, "stroke-width": 1.8, "stroke-dasharray": s.dash ? "5 3" : s.dot ? "1.5 2.5" : "none", "stroke-linejoin": "round" }, g);
+  }
+  document.getElementById(id).appendChild(svg);
+  if (legendId) document.getElementById(legendId).innerHTML = series.filter(s => !s.dash && !s.dot).map(s => `<span><i class="sw" style="border-top-color:${s.color}"></i>${s.label}</span>`).join("") + (series.some(s => s.dash) ? `<span><i class="sw dash" style="border-top-color:var(--muted)"></i>seed 2</span>` : "") + (series.some(s => s.dot) ? `<span><i class="sw dot" style="border-top-color:var(--muted)"></i>seed 3</span>` : "");
+}
+curves("c-a", "l-a", [
+  { run: "small_s1", color: "var(--s4)", label: "A0 no slope loss" }, { run: "small_s2", color: "var(--s4)", dash: 1, label: "A0 no slope loss" },
+  { run: "x_slope_s1", color: "var(--s1)", label: "A1 slope loss" }, { run: "x_slope_s2", color: "var(--s1)", dash: 1, label: "A1 slope loss" },
+  { run: "small_s3", color: "var(--s4)", dot: 1, label: "A0 no slope loss" }, { run: "x_slope_s3", color: "var(--s1)", dot: 1, label: "A1 slope loss" },
+], 4.6, 6.6);
+curves("c-b", "l-b", [
+  { run: "cnx_fastvit_s1", color: "var(--s4)", label: "B0 no teacher" }, { run: "cnx_fastvit_s2", color: "var(--s4)", dash: 1, label: "B0 no teacher" },
+  { run: "cnx_fastvit_kd_small_s1", color: "var(--s2)", label: "B1 plain teacher" }, { run: "cnx_fastvit_kd_small_s2", color: "var(--s2)", dash: 1, label: "B1 plain teacher" },
+  { run: "cnx_fastvit_kd_xslope_s1", color: "var(--s1)", label: "B2 slope teacher" }, { run: "cnx_fastvit_kd_xslope_s2", color: "var(--s1)", dash: 1, label: "B2 slope teacher" },
+  { run: "cnx_fastvit_s3", color: "var(--s4)", dot: 1, label: "B0 no teacher" }, { run: "cnx_fastvit_kd_small_s3", color: "var(--s2)", dot: 1, label: "B1 plain teacher" }, { run: "cnx_fastvit_kd_xslope_s3", color: "var(--s1)", dot: 1, label: "B2 slope teacher" },
+], 4.6, 6.6);
+const cd = [
+  { run: "x_slope_s1", color: "var(--s1)", label: "A1 teacher" },
+  { run: "x_slope_nosynth_s1", color: "var(--bad)", label: "C1 no synthetic" },
+  { run: "x_slope_nocost_s1", color: "var(--s2)", label: "D1 no GR-mismatch" },
+  { run: "x_slope_nogeo_s1", color: "var(--s3)", label: "D2 no geo-prior" },
+  { run: "x_slope_s2", color: "var(--s1)", dash: 1, label: "A1 teacher" },
+  { run: "x_slope_nocost_s2", color: "var(--s2)", dash: 1, label: "D1 no GR-mismatch" },
+];
+curves("c-cd", "l-cd", cd, 4, 12);
+curves("c-cd2", null, cd, 4.6, 6.0);
+</script>
