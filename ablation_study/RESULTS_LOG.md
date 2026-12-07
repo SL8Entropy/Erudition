@@ -82,3 +82,16 @@ Decision rule from `PLAN.md`: every seed has the same sign, mean |Δ| ≥ 0.10 f
 | C. Synthetic wells | C1 vs A1 | +2.621 | — | — | +2.621 | **shown**: removing synthetic wells hurts. \|Δ\| ≥ 0.30 (one seed is enough), k\* 139, bootstrap 100% |
 | D. Mismatch channel | D1 vs A1 | +0.040 | −0.306 | — | −0.133 | not shown: seeds disagree in sign (removal is better on seed 2, carried by one well); the rule would ask for seeds 3 and 4 |
 | D. Geo-prior channel | D2 vs A1 | +3.906 | — | — | +3.906 | **shown**: removing the geo-prior channel hurts. \|Δ\| ≥ 0.30 (one seed is enough), k\* 146, bootstrap 100% |
+
+## Pooled 3-seed check (2026-12-07)
+
+`pipeline/seq_NN_pooled_compare.py`, run from `pipeline/`. Each well's squared errors are summed over seeds 1–3, so a well is one unit: k\* removes it from all seeds at once, and the bootstrap resamples wells with their seeds together. Same bar as one seed (k\* ≥ 10, bootstrap ≥ 90%), fixed before running. All four comparisons that have 3 seeds were run, not only B2. Self-check: with `--seeds 1` it reproduces the single-seed compare of row 5a exactly (−0.2373, k\* 73, 86.7%). Δ here is on the picked checkpoints (`holdout_predictions.pqt`), like every k\*/bootstrap in this log, not on the late average.
+
+| Comparison | Pooled Δ | Wells better | k\* | Bootstrap | 90% range | Rule |
+|---|---|---|---|---|---|---|
+| B2 vs B0 (slope-teacher student vs no teacher) | −0.286 | 84/155 | 80 | 97.7% | −0.52 … −0.05 | **passes** |
+| B1 vs B0 (plain-teacher student vs no teacher) | −0.031 | 88/155 | 66 | 62.5% | −0.20 … +0.16 | fails |
+| B2 vs B1 (slope vs plain teacher) | −0.254 | 78/155 | 6 | 99.1% | −0.44 … −0.07 | fails (k\* 6: the gain sits in a few wells) |
+| A1 vs A0 (slope loss, teacher) | −0.047 | 91/155 | 4 | 75.3% | −0.16 … +0.06 | fails |
+
+Reading: distilling from the slope-loss teacher is a real gain across seeds (B2 vs B0 passes pooled, broad support, 90% range below zero). Distilling from a plain teacher is not. The paper should name the pooled test as the method for this row.
