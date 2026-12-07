@@ -94,5 +94,39 @@
     ],
     "metric": "last = model_last (no test-set picking); late_avg_1phase = mean of single-phase holdout evals, epochs 80-119 of 120",
     "source": "kaggle2ndplace/runs/C_s3/train.log, holdout_metrics.json"
+  },
+  "anchorcnn_e2300_s1": {
+    "last_tta8": 6.77309767420468,
+    "last_1phase": 7.0403762977027435,
+    "late_avg_1phase": 6.8745,
+    "late_epochs": [
+      84,
+      89,
+      94,
+      99,
+      104,
+      109,
+      114,
+      119
+    ],
+    "metric": "last = model_last (no test-set picking); late_avg_1phase = mean of single-phase holdout evals, epochs 80-119 of 120",
+    "source": "kaggle2ndplace/runs/C_s1_e2300/train.log, holdout_metrics.json"
+  },
+  "anchorcnn_e2300_s2": {
+    "last_tta8": 6.629780882528695,
+    "last_1phase": 6.637758605624763,
+    "late_avg_1phase": 6.393,
+    "late_epochs": [
+      84,
+      89,
+      94,
+      99,
+      104,
+      109,
+      114,
+      119
+    ],
+    "metric": "last = model_last (no test-set picking); late_avg_1phase = mean of single-phase holdout evals, epochs 80-119 of 120",
+    "source": "kaggle2ndplace/runs/C_s2_e2300/train.log, holdout_metrics.json"
   }
 }

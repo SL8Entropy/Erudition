@@ -27,15 +27,15 @@ for run in ["X_pf", "X_pf_fixed", "X_pf_cal", "X_pf_final", "X_sibfull_w0_r1", "
     p = f"kaggle2ndplace/runs/{run}/pf_metrics.json"
     out[f"pf_{run}"] = dict(value=jget(p, "pooled_rmse"), metric="pooled RMSE, no training", source=p)
 
-# AnchorCNN (2nd-place formulation, C geometry), seeds 1-3, 120 epochs
+# AnchorCNN (2nd-place formulation, C geometry), 120 epochs: --epoch-len 1150 (seeds 1-3) and the
+# author's full budget --epoch-len 2300 (seeds 1-2, run for this comparison)
 ev = re.compile(r"epoch\s+(\d+)/(\d+).*holdout pooled RMSE ([\d.]+) ft")
-for s in (1, 2, 3):
-    run = f"kaggle2ndplace/runs/C_s{s}"
+for key, run in [(f"anchorcnn_s{s}", f"kaggle2ndplace/runs/C_s{s}") for s in (1, 2, 3)] +                 [(f"anchorcnn_e2300_s{s}", f"kaggle2ndplace/runs/C_s{s}_e2300") for s in (1, 2)]:
     pts = [(int(m[1]), int(m[2]), float(m[3])) for m in ev.finditer((ROOT / run / "train.log").read_text())]
     n_ep = pts[0][1]
     late = [r for e, _, r in pts if e >= 80 * n_ep // 120]  # last third, same share as 100-150 of 150
     assert late, run
-    out[f"anchorcnn_s{s}"] = dict(
+    out[key] = dict(
         last_tta8=jget(f"{run}/holdout_metrics.json", "pooled_rmse"),
         last_1phase=jget(f"{run}/holdout_metrics.json", "pooled_rmse_1phase"),
         late_avg_1phase=sum(late) / len(late), late_epochs=[e for e, _, r in pts if e >= 80 * n_ep // 120],

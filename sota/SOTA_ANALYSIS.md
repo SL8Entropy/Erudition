@@ -35,7 +35,10 @@ Written 2026-12-05 on branch `claude/sota-analysis-e7e2f8`. CPU only: no GPU was
 | 9 | HMM tracker (`anchor_hmm.py`) | Bayesian tracker | `kaggle2ndplace/TRAINING.md` ("~23 ft at its best setting so far") | no-train | ~23 (no metrics file) | us (existing) | yes, but untuned |
 | 10 | AnchorCNN (2nd-place formulation, one 32 ft model, C geometry), seeds 1 / 2 | deep, path model | `kaggle2ndplace/runs/C_s{1,2}/train.log` → `sota/results/existing_numbers.json` | late (1-phase, ep 80–119) | 6.201 / 6.376 (mean 6.29) | us (existing) | yes (see note a) |
 | 10' | same runs | | `kaggle2ndplace/runs/C_s{1,2}/holdout_metrics.json` | last, 8-phase TTA | 6.024 / 6.565 | us (existing) | yes |
+| 10b | AnchorCNN as row 10 at the author's full budget (`--epoch-len 2300`), seeds 1 / 2 | deep, path model | `kaggle2ndplace/runs/C_s{1,2}_e2300/train.log` → `sota/results/existing_numbers.json` | late (1-phase, ep 80–119) | 6.875 / 6.393 (mean 6.63) | us (new, 2026-12-08) | yes |
+| 10b' | same runs | | `kaggle2ndplace/runs/C_s{1,2}_e2300/holdout_metrics.json` | last, 8-phase TTA | 6.773 / 6.630 | us (new) | yes |
 | 11 | ConvNeXt + AnchorCNN-with-PF-channels blend, one shrunk weight, cross-fitted over 5 well folds | deep ensemble | `kaggle2ndplace/TRAINING.md` §"State of play" | last (ConvNeXt `rb_v3_tta_ep150` 4.937 + AnchorCNN) | 4.852 | us (existing) | partly: last-checkpoint, TTA, and a 2-model blend |
+| 11b | Ours (student) + AnchorCNN row 10b, same seed, one blend weight cross-fitted over 5 well folds, seeds 1 / 2 | deep ensemble | `kaggle2ndplace/runs/X_ens_paper_s{1,2}/` → `sota/results/ensemble_paper_s{1,2}.json` | picked (student `.pqt`) + last TTA (AnchorCNN) | 4.768 / 4.927 (student alone on the same files 4.803 / 4.998: −0.035 / −0.071) | us (new, 2026-12-08) | yes, but see note b |
 | 12 | Original 1st-place recipe 0801_V2 (ConvNeXt-small U-Net), seeds 1 / 2 | deep, cost image | `ablation_study/RESULTS_LOG.md` rows 1, 9 (`small_s1`, `small_s2`) | late | 5.025 / 5.597 (mean 5.311) | us | yes |
 | 13 | **Ours: slope-loss teacher (x_slope)**, seeds 1 / 2 | deep, cost image | `ablation_study/RESULTS_LOG.md` rows 2, 10 | late | 5.006 / 5.419 (mean 5.213) | us | yes |
 | 14 | **Ours: FastViT student ← slope teacher**, seeds 1 / 2 | deep, distilled | `ablation_study/RESULTS_LOG.md` rows 5a, 13a | late | **4.916 / 5.142 (mean 5.029)** | us | yes |
@@ -50,6 +53,16 @@ Notes.
   author's per-model sample budget (`TRAINING.md` calls `--epoch-len 618` "roughly a quarter"); the Kaggle submission averaged 30 checkpoints of two families with TTA. Row 10 is
   therefore a floor for the 2nd-place *method*, not the 2nd-place *system*. Its late average is over single-phase
   evaluations (no TTA), the same as ours (our late averages are raw, no TTA).
+  Row 10b reran it at the author's full per-model budget (`--epoch-len 2300`, 2026-12-08, laptop D): no better
+  (seed 1 +0.67 ft worse, seed 2 +0.02, i.e. level). The learning rate stays at 1e-3 to the last epoch, so more
+  steps keep the weights moving rather than settling. Row 10 (half budget) stays the AnchorCNN figure we quote,
+  because it is the better of the two for the rival.
+- (b) Row 11b blends prediction files, and the student's `holdout_predictions.pqt` is its holdout-picked checkpoint
+  (4.803 / 4.998, vs late average 4.916 / 5.142), so its absolute level is optimistic. What row 11b measures is the
+  *gain from adding AnchorCNN*: −0.035 and −0.071 ft, both under the 0.10 ft noise floor, so unmeasured. The
+  per-row BiGRU gate did worse than the single weight (4.935 / 4.950). The fitted AnchorCNN weight was only
+  0.11–0.22 per fold. Using the answer at every row (an upper bound, not a method) would reach 3.88 / 3.86, so the
+  two models do err on different rows, but nothing we fitted could tell which one to trust.
 - Rows 6–9 come from the 2nd-place repo's particle filter, which was written to generate CNN input channels, not
   to predict alone. 3rd place's tuned HMM / PF scored 5.97 / 6.58 ft on *their* CV (row 19 below), so rows 6–9 are
   well below what a competition-grade tracker achieves. The paper must say so.
@@ -104,8 +117,10 @@ In plain words:
    is what resolves those repeats.
 2. **Against the strongest deep rival we could score on the same wells and seeds, the published 2nd-place
    formulation (AnchorCNN), our student is better by about 1.3 ft late average** (seed 1: 4.916 vs 6.201; seed 2:
-   5.142 vs 6.376). That gap is ten times the noise floor. Caveat: one AnchorCNN model at roughly half the author's
-   per-model budget, not the 30-checkpoint 2nd-place system.
+   5.142 vs 6.376). That gap is ten times the noise floor. Caveat: one AnchorCNN model, not the 30-checkpoint
+   2nd-place system. Training it at the author's full per-model budget did not close the gap (6.875 / 6.393, row 10b).
+   Blending AnchorCNN into our student adds under 0.10 ft (row 11b), so the second-place family does not
+   carry information our model can use with a simple blend.
 3. **Against the 1st-place recipe it was built on (0801_V2, the competition winner's base model), the student is
    ahead on both paper seeds** (4.916 vs 5.025, 5.142 vs 5.597; mean 5.029 vs 5.311, −0.28 ft) at about half the
    network time. That comparison is not one of the ablation's formal k\*/bootstrap tests, so in the paper it should be
@@ -169,9 +184,10 @@ at the end of this section. **The draft cites DHGC twice ([29] and [39] are the 
 > filter with sibling-well references, reach 11.57 and 11.95–12.08 ft.
 >
 > Among learned models, the 2nd-place AnchorCNN formulation [N2], retrained on the same split and seeds,
-> scores 6.20 and 6.38 ft. The original 1st-place recipe [N1] scores 5.03 and 5.60 ft. Our distilled
+> scores 6.20 and 6.38 ft (6.88 and 6.39 ft at twice the training budget). The original 1st-place recipe [N1] scores 5.03 and 5.60 ft. Our distilled
 > FastViT student scores 4.92 and 5.14 ft, the lowest of all methods on both seeds, and runs in about half the
-> network time of the ConvNeXt models. We do not report leaderboard scores for our models: the private test
+> network time of the ConvNeXt models. Blending the AnchorCNN into our student with a cross-fitted weight
+> changes its RMSE by less than 0.1 ft on either seed. We do not report leaderboard scores for our models: the private test
 > labels are not public, and Table Y lists the published leaderboard results as context only.
 
 (Table X = §1a rows 1–14; Table Y = §1b. Before submission, re-read every leaderboard number against the live
@@ -190,24 +206,21 @@ Not added, on purpose: Mahto 2026 (label leakage, §1c row 30). The NORCE 2025 R
 `wellbore-ml-gaps/report.md` A05/A07, but I did not read their full text in this pass; check their numbers in the
 source before citing any of them.
 
-## 4. Experiments that need a GPU (not run)
+## 4. GPU experiments (run 2026-12-08 on laptop D, after the ablation queue finished)
 
-Laptop D's GPU belongs to the ablation queue, so these are written up only. Times are from earlier runs on the same
-hardware class.
-
-1. **AnchorCNN at full budget on seeds 1 and 2** (the fairest single-model rival). Row 10 used `--epoch-len 1150`,
-   roughly half the author's per-model budget (618 was "roughly a quarter", `TRAINING.md`). From `kaggle2ndplace/` (cmd.exe):
+1. **AnchorCNN at full budget on seeds 1 and 2** → row 10b. From `kaggle2ndplace/`, ~41 s/epoch, ~1.4 h per run
+   (needs `polars` in the venv and the EfficientNet-B0 weights in `kaggle2ndplace/cache/`):
    ```bat
-   python anchor_train.py --out runs/C_s1_full --row 1.0 --n-move 5 --epoch-len 2300 --epochs 120 --eval-every 5 --tta 8 --seed 1
-   python anchor_train.py --out runs/C_s2_full --row 1.0 --n-move 5 --epoch-len 2300 --epochs 120 --eval-every 5 --tta 8 --seed 2
+   python anchor_train.py --data <solution\data\train> --out runs/C_s1_e2300 --row 1.0 --n-move 5 --epoch-len 2300 --epochs 120 --eval-every 5 --tta 8 --seed 1
+   python anchor_train.py --data <solution\data\train> --out runs/C_s2_e2300 --row 1.0 --n-move 5 --epoch-len 2300 --epochs 120 --eval-every 5 --tta 8 --seed 2
    ```
-   Estimate: C geometry ran ~29 s/epoch at 1150 → ~1.9 h per run at 2300 on the RTX 3050; less on the 5060.
-   Then `python sota/scripts/collect_existing.py` (add the run names) for the late average.
-2. **Paper-seed blend, ours + AnchorCNN** (row 11 redone with seed-1/2 models): needs
-   `holdout_predictions.pqt` of `cnx_fastvit_kd_xslope_s{1,2}` and `C_s{1,2}`, then
-   `python anchor_ensemble.py --anchor runs/C_s1/holdout_predictions.pqt --convnext <ablation pqt> --out runs/X_ens_paper_s1`.
-   CPU-only once the prediction files exist; no training. Not done here because the ablation `.pqt` files live on
-   laptop D's results folder, which this task must not touch.
+   Then `python sota/scripts/collect_existing.py` for the late average.
+2. **Paper-seed blend, ours + AnchorCNN** → row 11b. CPU, ~2 min per seed; the student files are only read:
+   ```bat
+   python anchor_ensemble.py --anchor runs/C_s1_e2300/holdout_predictions.pqt --convnext <ablation_study\pipeline\results\cnx_fastvit_kd_xslope_s1_ep150\holdout_predictions.pqt> --data <solution\data\train> --out runs/X_ens_paper_s1
+   ```
+   (same for s2). Not run: the blend with the half-budget row-10 models; given weights of 0.11–0.22 and gains
+   under 0.10 ft here, it is unlikely to change the conclusion.
 3. A **learned correlator in the DHGC style** is not proposed: its monotone warping path does not fit a lateral
    (§1c row 23), so a fair port would be a new method, not a baseline.
 

@@ -1,0 +1,55 @@
+{
+  "convnext": {
+    "pooled_rmse": 4.802684742551518,
+    "well_rmse_p50": 2.7081903066919146,
+    "well_rmse_mean": 3.739896938669949,
+    "well_rmse_p95": 10.57716609839699
+  },
+  "anchor": {
+    "pooled_rmse": 6.77309767420468,
+    "well_rmse_p50": 3.9048558918703486,
+    "well_rmse_mean": 5.046343796510391,
+    "well_rmse_p95": 12.618048566949874
+  },
+  "mean": {
+    "pooled_rmse": 5.168401115782652,
+    "well_rmse_p50": 3.2447448498121414,
+    "well_rmse_mean": 4.050957363154698,
+    "well_rmse_p95": 10.284051064968253
+  },
+  "global_w": {
+    "pooled_rmse": 4.768105084019637,
+    "well_rmse_p50": 2.7590300973046014,
+    "well_rmse_mean": 3.739752154736669,
+    "well_rmse_p95": 9.875883780513712
+  },
+  "oracle_row": {
+    "pooled_rmse": 3.882214651924083,
+    "well_rmse_p50": 1.9969727092115872,
+    "well_rmse_mean": 2.9427438955504215,
+    "well_rmse_p95": 7.803966432954389
+  },
+  "gate": {
+    "pooled_rmse": 4.935328822497905,
+    "well_rmse_p50": 2.805042580749619,
+    "well_rmse_mean": 3.8224924559382676,
+    "well_rmse_p95": 10.135835818682592,
+    "mean_weight_anchor": 0.2038263236879159,
+    "decisiveness": 0.6095864739976675
+  },
+  "global_w_per_fold": {
+    "0": 0.10898907342812131,
+    "1": 0.18759487308681028,
+    "2": 0.1181254485510808,
+    "3": 0.12767461676596187,
+    "4": 0.12417344025281818
+  },
+  "inputs": {
+    "anchor": "runs/C_s1_e2300/holdout_predictions.pqt",
+    "convnext": "C:/Users/Aadinarayan R/Desktop/CSE/projects/Erudition/ablation_study/pipeline/results/cnx_fastvit_kd_xslope_s1_ep150/holdout_predictions.pqt",
+    "folds": 5,
+    "gate_seeds": 3,
+    "seed": 0,
+    "gate_ce_w": 0.0
+  }
+}
