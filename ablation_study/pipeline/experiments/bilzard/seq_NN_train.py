@@ -2084,6 +2084,21 @@ def make_finetune_data_cfg(cfg):
     return finetune_cfg
 
 
+def gate_supervision(weights, static, target, target_mask, cfg):
+    """Compare 8-block prior displacement with labels. Constant surface bias cancels."""
+    k = 8
+    geo = static[:, tuple(cfg.unet_static_channels).index("geo_tvt_diff"), :, 0].float()
+    mean, std = cfg.target_stats["d(TVT+Z)"]
+    increments = (geo * std + mean) * cfg.downsample
+    prior = increments[:, 1:].unfold(1, k, 1).sum(-1)
+    truth = (target[:, k:] - target[:, :-k]).float() * cfg.target_stats["unet"][1]
+    valid = target_mask.bool().unfold(1, k + 1, 1).all(-1)
+    valid = valid & (geo[:, 1:].unfold(1, k, 1) != 0).all(-1)
+    reliability = (-(prior - truth).abs() / 2.0).exp().detach()
+    err = (weights[:, k:] - reliability).square()
+    return err.masked_fill(~valid, 0).sum() / valid.sum().clamp_min(1)
+
+
 def make_model(cfg):
     validate_seq_target_support(cfg)
     model_cfg = copy.deepcopy(cfg.model_cfg)
@@ -2121,10 +2136,17 @@ def make_model(cfg):
         model_cfg["unet_pretrained"] = unet_pretrained
     model_cfg.update(shared_model_kwargs)
     if model_name == UNET_MODE:
-        return SeqUNet2DModel(
+        model = SeqUNet2DModel(
             unet_static_in_dim=len(cfg.unet_static_channels),
             **model_cfg,
         )
+        if getattr(cfg, "geo_gate", False):
+            from seq_NN_models import GeologicalGate
+            if model.deep_sup:
+                raise ValueError("The pilot gate requires deep supervision off")
+            with torch.random.fork_rng(devices=[]):
+                model.geo_gate = GeologicalGate(tuple(cfg.unet_static_channels))
+        return model
     if model_name == TRF_UNET_MODE:
         return SeqTransformerUNetModel(
             unet_static_in_dim=len(cfg.unet_static_channels),
@@ -2973,6 +2995,8 @@ def run_training(model, train_loader, val_loader, cfg, log, fold_name, finetune_
                 backbone_is_frozen = should_freeze_backbone
             losses = []
             loss_detail_values = {name: [] for name in active_multitask_loss_weights(cfg)}
+            if getattr(cfg, "gate_loss_weight", 0.0):
+                loss_detail_values["gate"] = []
             do_log = should_log_epoch(epoch, cfg, epochs=epochs, log_freq=log_freq)
             if do_log:
                 train_iter = tqdm(
@@ -3025,6 +3049,10 @@ def run_training(model, train_loader, val_loader, cfg, log, fold_name, finetune_
                         z_rel=z_rel,
                         loss_scale_weight=loss_scale_weight,
                     )
+                    if getattr(cfg, "gate_loss_weight", 0.0):
+                        reg = gate_supervision(extra["geo_weight"], unet_static, target, target_mask, cfg)
+                        loss = loss + cfg.gate_loss_weight * reg
+                        loss_details["gate"] = reg.detach()
                     if distill_teacher is not None:
                         teacher_extras = []
                         with torch.no_grad():

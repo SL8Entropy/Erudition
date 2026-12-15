@@ -3289,6 +3289,17 @@ def make_bilzard_cfgs():
     fastvit_kd_xslope_cfg = _kd_ens("hf_hub:timm/fastvit_sa12.apple_dist_in1k",
                                     teachers=["results/x_slope_s11_ep150"])
 
+    def fusion_teacher(gated, corrupt, supervised):
+        c = deepcopy(slope_cfg)
+        c.geo_gate = gated
+        c.gate_loss_weight = 0.05 if supervised else 0.0
+        c.aug_cfg = deepcopy(c.aug_cfg)
+        if corrupt:
+            c.aug_cfg["prior_corrupt_2d"].update(
+                apply_prob=0.5, geo_apply_prob=1.0, pf_apply_prob=0.0, geo_bias_std=0.0)
+        c.refresh()
+        return c
+
     return [
         ("x_decoy", decoy_cfg),
         ("x_slope", slope_cfg),
@@ -3390,6 +3401,11 @@ def make_bilzard_cfgs():
               ("x_slope_nosynth", lambda s: _abl_no_synth(slope_cfg)),
               ("x_slope_nocost", lambda s: _abl_drop_channel(slope_cfg, "gr_abs_diff")),
               ("x_slope_nogeo", lambda s: _abl_drop_channel(slope_cfg, "geo_tvt_diff")),
+              ("fusion_aug", lambda s: fusion_teacher(False, True, False)),
+              ("fusion_gate", lambda s: fusion_teacher(True, False, False)),
+              ("fusion_gate_aug", lambda s: fusion_teacher(True, True, False)),
+              ("fusion_sup", lambda s: fusion_teacher(True, True, True)),
+              ("fusion_kd", lambda s: _kd_ens(_FASTVIT, teachers=[f"results/fusion_sup_s{s}_ep150"])),
           )],
     ]
 
