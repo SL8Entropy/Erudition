@@ -1,0 +1,3 @@
+round 0: network 18.5 ms, DP decode 157.8 ms (median over 60 wells, fp32)
+round 1: network 17.0 ms, DP decode 160.8 ms (median over 60 wells, fp32)
+round 2: network 17.5 ms, DP decode 158.6 ms (median over 60 wells, fp32)

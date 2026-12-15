@@ -1,0 +1,9 @@
+GPU: NVIDIA GeForce RTX 5060 Laptop GPU | torch 2.11.0+cu128 | batch 1 | 5 rounds x 100 iters, median ms per well
+model                                          params  file MB  fp32 ms  bf16 ms  peak MiB fp32/bf16
+small_s1                                        53.6M    204.7    40.56    42.89       346/461
+cnx_fastvit_kd_xslope_s1                        12.2M     48.2    19.37    22.08       182/197
+cnx_fastvit_kd_xslope_s1 before reparam         12.3M     48.2    26.94    34.63       200/198
+per-round ms (fp32 | bf16):
+  small_s1                                   37.6 39.9 40.6 41.0 41.2 | 41.6 41.9 42.9 45.3 42.9
+  cnx_fastvit_kd_xslope_s1                   23.1 18.5 18.8 19.9 19.4 | 21.7 22.7 22.1 23.6 20.7
+  cnx_fastvit_kd_xslope_s1 before reparam    26.3 26.9 27.6 28.0 26.6 | 31.8 34.6 34.2 36.2 35.3

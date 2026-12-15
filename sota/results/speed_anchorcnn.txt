@@ -1,0 +1,12 @@
+model loaded; building inputs
+inputs built; timing
+  round done: fp32 237.1 ms
+  round done: bf16 209.2 ms
+  round done: fp32 203.2 ms
+  round done: bf16 207.5 ms
+  round done: fp32 207.2 ms
+  round done: bf16 208.9 ms
+GPU: NVIDIA GeForce RTX 5060 Laptop GPU | torch 2.11.0+cu128 | runs/C_s1_e2300 | 3.7M params | batch 1 | 155 holdout wells, input width 336-336 cols (median 336)
+  net+DP fp32: median over wells 207.22 ms  (per round: 237.1 203.2 207.2)
+  net+DP bf16: median over wells 208.86 ms  (per round: 209.2 207.5 208.9)
+  CPU input build: median 4.1 ms per well, total 0.8 s for 155 wells (one phase; TTA8 builds 8)

@@ -1,0 +1,20 @@
+
+seed 1  (B=5000, gap = method - student)
+  0801_V2                    4.778 [ 4.147,  5.379]   gap  -0.025 [-0.411, +0.348]  P(student better) 0.44
+  student                    4.803 [ 4.144,  5.444]   gap  +0.000 [+0.000, +0.000]  P(student better) 0.00
+  x_slope teacher            4.820 [ 4.171,  5.476]   gap  +0.017 [-0.296, +0.325]  P(student better) 0.54
+  AnchorCNN full budget      6.773 [ 5.585,  7.906]   gap  +1.970 [+0.942, +3.072]  P(student better) 1.00
+  geo prior                 11.572 [ 9.694, 13.565]   gap  +6.769 [+4.961, +8.590]  P(student better) 1.00
+  classical dp              14.901 [12.816, 16.956]   gap +10.099 [+7.985, +12.215]  P(student better) 1.00
+  classical const           15.140 [12.980, 17.301]   gap +10.337 [+8.131, +12.509]  P(student better) 1.00
+  classical dip             15.140 [12.980, 17.301]   gap +10.337 [+8.131, +12.509]  P(student better) 1.00
+
+seed 2  (B=5000, gap = method - student)
+  student                    4.998 [ 4.277,  5.731]   gap  +0.000 [+0.000, +0.000]  P(student better) 0.00
+  x_slope teacher            5.145 [ 4.279,  6.057]   gap  +0.147 [-0.473, +0.797]  P(student better) 0.66
+  0801_V2                    5.172 [ 4.385,  5.971]   gap  +0.174 [-0.411, +0.727]  P(student better) 0.73
+  AnchorCNN full budget      6.630 [ 5.411,  7.917]   gap  +1.632 [+0.541, +2.839]  P(student better) 1.00
+  geo prior                 11.572 [ 9.694, 13.565]   gap  +6.573 [+4.776, +8.378]  P(student better) 1.00
+  classical dp              14.901 [12.816, 16.956]   gap  +9.903 [+7.921, +11.871]  P(student better) 1.00
+  classical const           15.140 [12.980, 17.301]   gap +10.142 [+8.149, +12.043]  P(student better) 1.00
+  classical dip             15.140 [12.980, 17.301]   gap +10.142 [+8.149, +12.043]  P(student better) 1.00
