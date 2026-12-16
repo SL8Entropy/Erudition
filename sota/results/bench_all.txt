@@ -1,0 +1,6 @@
+GPU NVIDIA GeForce RTX 5060 Laptop GPU | torch 2.11.0+cu128 | 5 interleaved rounds x 50 iters, median | 2026-12-16 09:16
+model                                           params  file MB  GFLOPs  peakMiB          part  fp32 ms  bf16 ms b8 ms/well  wells/s 155 wells s
+1st-place U-Net (0801_V2 / x_slope teacher)      53.6M    204.7   129.0      311         total    29.45    32.81      22.37     44.7        4.57
+Student, FastViT-SA12 (ours)                     12.2M     48.2    39.8      151         total    18.44    16.55       9.60    104.1        2.86
+AnchorCNN (2nd-place formulation)                 3.7M     14.6     7.8       85         total   185.13   186.83      23.92     41.8       28.70
+AnchorCNN (2nd-place formulation)                 3.7M     14.6     7.8       85  network only    19.79    22.01       4.63    215.9        3.07

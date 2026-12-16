@@ -139,24 +139,36 @@ So student vs 0801_V2 is **not shown** by the paper's own rule. The student is l
 has a few wells where it fails much worse than 0801_V2 (seed 1: `fdfd57da` 12.8 vs 6.6 ft, `d1457cc5` 9.7 vs 3.2;
 seed 2: `f6d009f4` 15.1 vs 5.8).
 
-### 1e. Speed per well (added 2026-12-15)
+### 1e. Cost: size, GFLOPs, memory, speed (2026-12-16)
 
-RTX 5060 Laptop, torch 2.11, batch 1 (one well), median ms. Run back to back in one session
-(`sota/results/speed_unet.txt`, `speed_anchorcnn.txt`, `speed_anchorcnn_split.txt`). Brave and Steam held 15–45% of
-the GPU in the background, so compare ratios, not absolute times. The U-Net numbers match the ablation's clean run of
-2026-11-28 (`RESULTS_LOG.md`, "Inference speed": 37.9 / 19.7 ms).
+Deep models: `sota/scripts/bench_all.py` → `sota/results/bench_all.{txt,json}`. All three in one process on an idle
+GPU (0% load before the run), 5 interleaved rounds × 50 passes, median; a second full run 10 min earlier agreed within
+15%. RTX 5060 Laptop (8 GB), torch 2.11. U-Nets get the fixed 16 × 345 × 400 input the pipeline builds per well;
+AnchorCNN gets the real inputs of the holdout wells (all 336 columns wide). Classical: `sota/scripts/bench_classical.py`
+→ `bench_classical.txt`, one CPU thread, file loading excluded.
 
-| Model | Params | Network ms (fp32) | Decode | Total ms per well | vs student |
-|---|---|---|---|---|---|
-| Student (ours, deployed, reparameterised) | 12.2M | 19.4 | inside the forward | **19.4** | 1× |
-| 0801_V2 / x_slope teacher (ConvNeXt-small U-Net) | 53.6M | 40.6 | inside the forward | 40.6 | 2.1× |
-| AnchorCNN (EfficientNet-B0, C geometry) | 3.7M | 17.5 | DP over moves, ~159 ms | ~175–207 | ~9–11× |
+| Model | Holdout RMSE (late avg, s1 / s2) | Params | Checkpoint | GFLOPs per well | GPU memory | ms per well, batch 1 (fp32 / bf16) | ms per well, batch 8 | Whole holdout (155 wells, batch 1) |
+|---|---|---|---|---|---|---|---|---|
+| **Student, FastViT-SA12 (ours)** | 4.92 / 5.14 | 12.2M | 48 MB | **39.8** | 151 MiB | **18.4 / 16.6** | **9.6** | **2.9 s** |
+| 1st-place ConvNeXt-small U-Net (0801_V2; the x_slope teacher is the same network) | 5.03 / 5.60 | 53.6M | 205 MB | 129.0 | 311 MiB | 29.5 / 32.8 | 22.4 | 4.6 s |
+| AnchorCNN (2nd place), network + DP decode | 6.20 / 6.38 | 3.7M | 15 MB | 7.8 + DP | 85 MiB | 185 / 187 | 23.9 | 28.7 s (×8 with its TTA) |
+| ↳ AnchorCNN network alone | | | | 7.8 | | 19.8 / 22.0 | 4.6 | 3.1 s |
+| DTW-style typewell DP (classical) | 14.90 | — | — | — (CPU) | — | 366 (CPU) | — | 58 s |
+| Particle filter + siblings (classical) | 11.95–12.08 | — | — | — (CPU) | — | ~58 (CPU, other laptop) | — | 9 s (`X_sibfull_w075_r1/pf.log`) |
+| Constant / dip line | 15.14 | — | — | — | — | < 0.2 (CPU) | — | < 0.1 s |
 
-- AnchorCNN's network is as cheap as ours; its exact dynamic-programming decode is what costs time. With the 8-phase
-  TTA its reported score uses, that is ×8 again.
-- Not timed for any model: CPU work per well (the 1st-place geo prior and input building; AnchorCNN's input build is
-  4.1 ms per well). Methods: `ablation_study/pipeline/bench_speed.py` (U-Nets, fixed 16 × 345 × 400 input, read-only)
-  and `sota/scripts/bench_anchorcnn.py` (AnchorCNN, all 155 holdout wells, each 336 columns wide).
+Read it this way:
+- **Student vs 1st-place U-Net:** 4.4× fewer parameters, 3.2× fewer GFLOPs, half the GPU memory, 1.6× (batch 1) to
+  2.3× (batch 8) faster, for the same accuracy (§1d). The ablation's own clean run (2026-11-28) found 1.9–2.1× at
+  batch 1; the GPU is small enough that per-call overhead blunts the gap at batch 1.
+- **AnchorCNN** has by far the cheapest network (7.8 GFLOPs, 3.7M parameters) but its exact dynamic-programming
+  decode runs serially over columns and dominates: 10× the student's time per well at batch 1. Batched, the decode
+  amortises (24 ms per well at batch 8, close to the U-Net). Its reported scores also use 8-phase TTA, which multiplies
+  all of that by 8. FLOP counting covers convolutions and matmuls only, so the DP is not in its GFLOPs.
+- **Classical trackers** are not cheaper in practice: our DP tracker takes 366 ms per well on one CPU thread, and the
+  particle filter ~58 ms, for 6–10 ft worse error.
+- Not timed for any model: the CPU work shared by a whole family (the 1st-place geo prior and input building;
+  AnchorCNN's input building is 4.1 ms per well, `speed_anchorcnn.txt`).
 
 ## 2. Where our method stands (verdict)
 
@@ -180,13 +192,13 @@ In plain words:
    `seq_NN_robust_compare.py` on the picked-checkpoint files): seed 1 is a tie (4.803 vs 4.778, k\* = 0, the student
    better in 44% of bootstrap draws), seed 2 favours the student (4.998 vs 5.173) but only k\* = 4 and 73% (the bar
    is k\* ≥ 10 and ≥ 90%). The student does win on more wells (96/155 and 92/155), but loses a few badly. So the
-   paper should say "matches the 1st-place model at half the network time", not "better". The teacher-vs-control gain
+   paper should say "matches the 1st-place model at a third of its GFLOPs", not "better". The teacher-vs-control gain
    (slope loss) is also *not* shown on seeds 1/2 (`RESULTS_LOG.md`, ablation A).
 4. **We cannot claim "state of the art on the ROGII leaderboard".** The hidden-test labels are not public, so our
    models have no private-LB score, and leaderboard numbers (1st place 5.639) sit on different wells, with a 0.55–1.0 ft
    CV-to-private gap in every top-five write-up (1st 4.627 → 5.639, 2nd 5.140 → 5.802, 3rd 5.288 → 5.836,
    4th 4.998 → 5.870, 5th 4.844 → 5.835). The defensible claim is narrower: *on a fixed, fully reproducible 155-well holdout,
-   our distilled model matches the competition's 1st-place model within noise at half its network time, and is
+   our distilled model matches the competition's 1st-place model within noise with a third of its operations and up to half its time, and is
    significantly more accurate than the 2nd-place formulation and every classical method we could run.*
    §1d shows the student's lead over AnchorCNN and the classical methods holds in every bootstrap draw.
 5. **Honest weakness of the classical side:** our classical trackers are research-grade, not competition-grade.
@@ -243,14 +255,15 @@ at the end of this section. **The draft cites DHGC twice ([29] and [39] are the 
 > scores 6.20 and 6.38 ft (6.88 and 6.39 ft at twice the training budget). The original 1st-place recipe [N1] scores 5.03 and 5.60 ft. Our distilled
 > FastViT student scores 4.92 and 5.14 ft. It is lower than the 1st-place model on both seeds, but the difference
 > does not pass our acceptance test (it rests on a few wells), so we report the two as equivalent; the student
-> reaches that accuracy with 4.4× fewer parameters and half the network time (19 vs 41 ms per well; the AnchorCNN
-> needs about 180 ms, almost all of it in its dynamic-programming decode). Its lead over the AnchorCNN
+> reaches that accuracy with 4.4× fewer parameters, 3.2× fewer operations (40 vs 129 GFLOPs per well) and half the
+> GPU memory, and runs 1.6–2.3× faster (18 vs 29 ms per well at batch 1). The AnchorCNN has a smaller network but
+> needs 185 ms per well, almost all of it in its dynamic-programming decode. Its lead over the AnchorCNN
 > (1.6–2.0 ft) and over every classical method holds in all 5,000 well-level bootstrap resamples. Blending the AnchorCNN into our student with a cross-fitted weight
 > changes its RMSE by less than 0.1 ft on either seed. We do not report leaderboard scores for our models: the private test
 > labels are not public, and Table Y lists the published leaderboard results as context only.
 
 (Table X = §1a rows 1–14; Table Y = §1b. Before submission, re-read every leaderboard number against the live
-write-ups. Timings are §1e; quote ratios, since background GPU load moves absolute ms.)
+write-ups. Timings are §1e.)
 
 ### 3.3 New references
 

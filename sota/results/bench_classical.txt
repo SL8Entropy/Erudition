@@ -1,0 +1,4 @@
+155 holdout wells, CPU, file loading excluded; dip W=100 shrink=0.0, dp lam=32
+  const  median      0.02 ms/well   total    0.00 s
+  dip    median      0.11 ms/well   total    0.03 s
+  dp     median    365.74 ms/well   total   58.01 s
