@@ -466,6 +466,42 @@ class UNet2d(nn.Module):
         return self.out(x)
 
 
+class GeologicalGate(nn.Module):
+    """Blockwise GR / prior gate on the two evidence channels. No labels at inference."""
+    def __init__(self, names):
+        super().__init__()
+        self.idx = {name: i for i, name in enumerate(names)}
+        self.gr = nn.Sequential(nn.Conv1d(4, 8, 5, padding=2), nn.SiLU())
+        self.geo = nn.Sequential(nn.Conv1d(2, 8, 5, padding=2), nn.SiLU())
+        self.mix = nn.Conv1d(16, 1, 1)
+        nn.init.zeros_(self.mix.weight)
+        nn.init.zeros_(self.mix.bias)
+
+    def forward(self, x, row_mask=None):
+        c = self.idx
+        cost = x[:, c["gr_abs_diff"]].float()
+        missing = x[:, c["gr_isnan_rate"], :, 0].float()
+        valid = (x[:, c["tw_gr_is_nan"]] < .5) & (missing[..., None] < 1)
+        # Mask missing candidates before softmax. An empty row means unknown.
+        p = (-cost).masked_fill(~valid, -1e9).softmax(-1) * valid
+        n = valid.sum(-1)
+        entropy = -(p * p.clamp_min(1e-12).log()).sum(-1) / n.clamp_min(2).float().log()
+        entropy = torch.where(n > 1, entropy, torch.ones_like(entropy))
+        g = x[:, c["geo_tvt_diff"], :, 0].float()
+        dg = torch.diff(g, prepend=g[:, :1], dim=1)
+        gr = torch.stack([entropy, missing, (p * cost).sum(-1), x[:, c["gr_std"], :, 0]], 1)
+        geo = torch.stack([g, dg.abs()], 1)
+        active = torch.ones_like(g, dtype=torch.bool) if row_mask is None else row_mask.bool()
+        mask = active[:, None].float()
+        features = torch.cat([self.gr(gr * mask), self.geo(geo * mask)], 1)
+        w = self.mix(features).squeeze(1).float().sigmoid().masked_fill(~active, .5)
+        # Neutral gate is exactly the original input. Retain all shared context.
+        out = x.clone()
+        out[:, c["geo_tvt_diff"]] = x[:, c["geo_tvt_diff"]] * (2 * w[..., None])
+        out[:, c["gr_abs_diff"]] = cost * (2 * (1 - w[..., None]))
+        return out, w
+
+
 class SeqUNet2DModel(nn.Module):
     def __init__(
         self,
@@ -682,6 +718,8 @@ class SeqUNet2DModel(nn.Module):
 
     def model_named_parameters(self):
         module_names = [("unet", self.unet), ("alignment_head", self.alignment_head)]
+        if getattr(self, "geo_gate", None) is not None:
+            module_names.append(("geo_gate", self.geo_gate))
         if len(self.deep_sup_projections) > 0:
             module_names.append(("deep_sup_projections", self.deep_sup_projections))
         if self.regression_logits_head is not None:
@@ -775,11 +813,17 @@ class SeqUNet2DModel(nn.Module):
         z_diff=None,
         extra_return=False,
     ):
-        del typewell_aux, z_rel, bin_count, row_mask, z_diff
+        del typewell_aux, z_rel, bin_count, z_diff
+        gate = getattr(self, "geo_gate", None)
+        if gate is not None:
+            unet_static, weights = gate(unet_static, row_mask)
         unet_input = self._unet_input(unet_static)
         if not self.deep_sup or not extra_return:
             x = self.unet(unet_input)
-            return self._forward_from_features(x, extra_return=extra_return)
+            result = self._forward_from_features(x, extra_return=extra_return)
+            if gate is not None and extra_return:
+                result[1]["geo_weight"] = weights
+            return result
 
         x, stage_features = self.unet(unet_input, return_stages=True)
         pred, extra = self._forward_from_features(x, extra_return=True)

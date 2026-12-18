@@ -8,7 +8,7 @@ set "HERE=%~dp0"
 set "CFG=%~1"
 if "%CFG%"=="" goto :usage
 call "%HERE%env.bat"
-if errorlevel 1 goto :fail
+if %errorlevel% neq 0 goto :fail
 set "OUT=results\%CFG%_ep150"
 if not defined NEEDS goto :noteacher
 if exist "results\%NEEDS%_ep150\models.pkl" goto :noteacher
@@ -23,9 +23,9 @@ goto :fail
 echo.
 echo === Training %CFG% ===
 python seq_NN_holdout_eval.py %COMMON% --cfg-name %CFG% --output-dir results/%CFG%_ep150
-if errorlevel 1 goto :fail
+if %errorlevel% neq 0 goto :fail
 python seq_NN_honest_curve.py results/%CFG%_ep150 > results/%CFG%_ep150/honest_curve.txt
-if errorlevel 1 goto :fail
+if %errorlevel% neq 0 goto :fail
 shift
 :cmp
 if "%~1"=="" goto :ok
