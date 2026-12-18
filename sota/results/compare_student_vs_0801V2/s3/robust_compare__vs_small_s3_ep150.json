@@ -1,0 +1,95 @@
+{
+  "base": "results\\small_s3_ep150\\holdout_predictions.pqt",
+  "treat": "results\\cnx_fastvit_kd_xslope_s3_ep150\\holdout_predictions.pqt",
+  "pred_col": "TVT_pred",
+  "wells": 155,
+  "rows": 754122,
+  "base_pooled_rmse": 4.8260805749437115,
+  "treat_pooled_rmse": 4.781579565734362,
+  "delta_pooled_rmse": -0.044501009209349185,
+  "wells_improved": 79,
+  "wells_improved_share": 0.5096774193548387,
+  "k_star": 15,
+  "min_k": 10,
+  "verdict": "ACCEPT",
+  "top_contributors": [
+    {
+      "well_id": "e7818f7a",
+      "sse_gap": 1079746.9026212692,
+      "rows": 5371,
+      "base_well_rmse": 4.091103299296406,
+      "treat_well_rmse": 14.757028042495849
+    },
+    {
+      "well_id": "f2d4c8c9",
+      "sse_gap": -744661.9743318558,
+      "rows": 6249,
+      "base_well_rmse": 12.238411208829117,
+      "treat_well_rmse": 5.5329672533036725
+    },
+    {
+      "well_id": "d24ff243",
+      "sse_gap": -421243.9006719589,
+      "rows": 5641,
+      "base_well_rmse": 8.946735022303523,
+      "treat_well_rmse": 2.3170397075969187
+    },
+    {
+      "well_id": "d9eca87b",
+      "sse_gap": 319286.2408542633,
+      "rows": 6373,
+      "base_well_rmse": 1.7922023846394743,
+      "treat_well_rmse": 7.301494586374822
+    },
+    {
+      "well_id": "fc03f21f",
+      "sse_gap": -191390.94939613342,
+      "rows": 4803,
+      "base_well_rmse": 9.893851968660872,
+      "treat_well_rmse": 7.618405177665204
+    },
+    {
+      "well_id": "f0188a48",
+      "sse_gap": 173882.14813804626,
+      "rows": 4170,
+      "base_well_rmse": 0.9132842037846192,
+      "treat_well_rmse": 6.521690341048055
+    },
+    {
+      "well_id": "f6bc699b",
+      "sse_gap": -167163.26360321045,
+      "rows": 3752,
+      "base_well_rmse": 19.00648305368369,
+      "treat_well_rmse": 17.795878439507142
+    },
+    {
+      "well_id": "fb0904bd",
+      "sse_gap": -149156.72592926025,
+      "rows": 3181,
+      "base_well_rmse": 14.100865276932327,
+      "treat_well_rmse": 12.326577627624738
+    },
+    {
+      "well_id": "d9ae59b2",
+      "sse_gap": -120708.93881416321,
+      "rows": 3648,
+      "base_well_rmse": 10.833364849577233,
+      "treat_well_rmse": 9.180017474068782
+    },
+    {
+      "well_id": "ed6e6e54",
+      "sse_gap": 109013.07306575775,
+      "rows": 6048,
+      "base_well_rmse": 8.334317361496504,
+      "treat_well_rmse": 9.35336806752021
+    }
+  ],
+  "bootstrap": {
+    "draws": 2000,
+    "mean": -0.04789363595410274,
+    "p05": -0.37753544204555467,
+    "p50": -0.053854933822220286,
+    "p95": 0.2964939244998189,
+    "share_improving": 0.605
+  }
+}

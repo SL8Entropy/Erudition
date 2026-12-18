@@ -1,0 +1,40 @@
+\section{Comparison With Existing Methods}
+\label{sec:comparison}
+
+Table~\ref{tab:sota} compares the deployed student with the first-place configuration 0801\_V2~\cite{rogii2026first}, the second-place AnchorCNN~\cite{rogii2026second} and four non-neural baselines on the same 155 validation wells.
+
+The baselines are as follows. \emph{Constant TVT} extends the last known TVT over the suffix. \emph{Dynamic-programming matching} follows classical log correlation~\cite{lineman1987}: it selects the path of TVT offsets that minimizes the squared GR mismatch with the typewell plus a penalty on squared offset changes, with the penalty weight tuned on 120 training wells. The \emph{particle filter}, a sequential Monte Carlo method~\cite{veettil2020}, tracks depth, structural slope and GR bias with 512 particles; its GR reference blends the typewell with related training wells, and a dip correction is fitted on training wells. The \emph{geological prior} uses the estimate of Section~\ref{sec:geoprior} directly as the prediction.
+
+We trained AnchorCNN on our split for 120 epochs with a 1-ft depth grid and 11 move options, which cover the same range as the original 21. We used 1,150 samples per epoch (three seeds) and 2,300 samples per epoch (two seeds). Its late-average RMSE is the mean over the eight evaluations in epochs 84--119.
+
+\begin{table*}[!t]
+\centering
+\caption{Comparison with existing methods on the 155 validation wells. RMSE is the late average for trained networks (mean $\pm$ sample standard deviation over seeds), the mean $\pm$ sample standard deviation of two runs for the particle filter, and a single score for the deterministic baselines. $\Delta$ is the mean RMSE of the student minus that of the listed method over matched seeds (negative favors the student). Pooled $k^{*}$, pooled bootstrap win rate and evidence level refer to the advantage of the student (Section~\ref{sec:eval}); they use the selected checkpoint for the U-Nets and the last checkpoint with eight-phase test-time averaging for AnchorCNN. GFLOPs count convolutions and matrix products for one well, with a multiply--add counted as two operations. Latency is the median batch-one FP32 time on the RTX~5060 Laptop GPU, including the AnchorCNN path decoder. All networks were timed in alternating rounds of one session, so absolute values differ from Table~\ref{tab:speed}. A dash denotes a quantity that is not applicable or was not measured.}
+\label{tab:sota}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{5.0cm}ccccccccc@{}}
+\toprule
+Method & Seeds & \makecell[c]{RMSE\\(ft)} & \makecell[c]{$\Delta$\\(ft)} & \makecell[c]{Pooled\\$k^{*}$} & \makecell[c]{Pooled\\bootstrap (\%)} & \makecell[c]{Evidence\\level} & \makecell[c]{Parameters\\(millions)} & GFLOPs & \makecell[c]{Latency\\(ms)} \\
+\midrule
+Constant TVT & --- & 15.140 & $-10.162$ & 152 & 100.0 & Consistent & --- & --- & --- \\
+Dynamic-programming matching & --- & 14.901 & $-9.923$ & 149 & 100.0 & Consistent & --- & --- & --- \\
+Particle filter & --- & $12.014\pm0.090$ & $-7.036$ & --- & --- & --- & --- & --- & --- \\
+Geological prior & --- & 11.572 & $-6.594$ & 146 & 100.0 & Consistent & --- & --- & --- \\
+\midrule
+AnchorCNN, 1,150 samples per epoch & 3 & $6.315\pm0.099$ & $-1.337$ & --- & --- & --- & 3.7 & 7.8 & 185.1 \\
+AnchorCNN, 2,300 samples per epoch & 2 & $6.634\pm0.341$ & $-1.605$ & 109 & 100.0 & Consistent & 3.7 & 7.8 & 185.1 \\
+0801\_V2 (ConvNeXt-Small without slope loss) & 3 & $5.187\pm0.357$ & $-0.209$ & 97 & 70.2 & Inconclusive & 53.6 & 129.0 & 29.5 \\
+FastViT-SA12 student (ours) & 3 & $\mathbf{4.978\pm0.143}$ & --- & --- & --- & --- & 12.2 & 39.8 & \textbf{18.4} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\textbf{Non-neural baselines.} The student reduced RMSE by 6.6--10.2~ft relative to the four baselines. Dynamic-programming matching improved on the constant prediction by only 0.24~ft. The geological prior was the most accurate baseline, at 11.57~ft.
+
+\textbf{AnchorCNN.} The student had a lower late-average RMSE than AnchorCNN on every matched seed and at both sample counts, with mean differences of $-1.337$ and $-1.605$~ft. The larger sample count did not improve AnchorCNN. For the models trained with 2,300 samples per epoch, the pooled $k^{*}$ is 109 and the pooled bootstrap win rate is 100\%, which meets the criteria for a \emph{consistent} effect. AnchorCNN has fewer parameters and requires fewer GFLOPs than the student, but its latency was 185.1~ms compared with 18.4~ms. Its network alone took 19.8~ms; the remainder is the sequential path decoder, whose operations are not included in the GFLOPs.
+
+\textbf{0801\_V2.} The student had a lower late-average RMSE than 0801\_V2 on all three seeds ($\Delta=-0.109$, $-0.455$, and $-0.064$~ft; mean $-0.209$~ft). The pooled $k^{*}$ is 97, but the pooled bootstrap win rate of 70.2\% is below the 90\% criterion, so the accuracy difference is \emph{inconclusive}. The student used 77.2\% fewer parameters and 69.1\% fewer GFLOPs than 0801\_V2, and its latency was 37.4\% lower.
+
+\FloatBarrier
+

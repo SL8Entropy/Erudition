@@ -1,0 +1,29 @@
+0801_V2
+  seed 1  ref  4.7776  student 4.8027  delta  +0.0250  k* 0  win  43.1%  wells better 96/155
+  seed 2  ref  5.1725  student 4.9982  delta  -0.1743  k* 4  win  72.1%  wells better 92/155
+  seed 3  ref  4.8261  student 4.7816  delta  -0.0445  k* 15  win  60.5%  wells better 79/155
+  pooled  ref  4.9285  student 4.8618  delta  -0.0667  k* 97  win  70.2%  wells better 91/155
+teacher x_slope
+  seed 1  ref  4.8202  student 4.8027  delta  -0.0175  k* 1  win  52.8%  wells better 80/155
+  seed 2  ref  5.1449  student 4.9982  delta  -0.1467  k* 1  win  64.6%  wells better 87/155
+  seed 3  ref  4.6680  student 4.7816  delta  +0.1135  k* 0  win  21.9%  wells better 77/155
+  pooled  ref  4.8817  student 4.8618  delta  -0.0199  k* 1  win  56.2%  wells better 82/155
+AnchorCNN 2300
+  seed 1  ref  6.7731  student 4.8027  delta  -1.9704  k* 112  win 100.0%  wells better 99/155
+  seed 2  ref  6.6298  student 4.9982  delta  -1.6316  k* 113  win 100.0%  wells better 96/155
+  pooled  ref  6.7018  student 4.9014  delta  -1.8004  k* 109  win 100.0%  wells better 99/155
+geo prior
+  seed 1  ref 11.5716  student 4.8027  delta  -6.7689  k* None  win 100.0%  wells better 142/155
+  seed 2  ref 11.5716  student 4.9982  delta  -6.5734  k* 142  win 100.0%  wells better 133/155
+  seed 3  ref 11.5716  student 4.7816  delta  -6.7900  k* 152  win 100.0%  wells better 136/155
+  pooled  ref 11.5716  student 4.8618  delta  -6.7098  k* 146  win 100.0%  wells better 135/155
+const
+  seed 1  ref 15.1397  student 4.8027  delta -10.3370  k* None  win 100.0%  wells better 146/155
+  seed 2  ref 15.1397  student 4.9982  delta -10.1415  k* 146  win 100.0%  wells better 145/155
+  seed 3  ref 15.1397  student 4.7816  delta -10.3581  k* 154  win 100.0%  wells better 145/155
+  pooled  ref 15.1397  student 4.8618  delta -10.2779  k* 152  win 100.0%  wells better 144/155
+dp
+  seed 1  ref 14.9015  student 4.8027  delta -10.0988  k* 150  win 100.0%  wells better 143/155
+  seed 2  ref 14.9015  student 4.9982  delta  -9.9032  k* 151  win 100.0%  wells better 142/155
+  seed 3  ref 14.9015  student 4.7816  delta -10.1199  k* 148  win 100.0%  wells better 142/155
+  pooled  ref 14.9015  student 4.8618  delta -10.0396  k* 149  win 100.0%  wells better 142/155

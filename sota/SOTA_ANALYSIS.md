@@ -63,7 +63,8 @@ Notes.
   per-row BiGRU gate did worse than the single weight (4.935 / 4.950). The fitted AnchorCNN weight was only
   0.11–0.22 per fold. Using the answer at every row (an upper bound, not a method) would reach 3.88 / 3.86, so the
   two models do err on different rows, but nothing we fitted could tell which one to trust.
-- Rows 6–9 come from the 2nd-place repo's particle filter, which was written to generate CNN input channels, not
+- Rows 6–9 were scored by `kaggle2ndplace/anchor_pf.py`, but the filter code itself is `rogii_champion/src/particle_filter.py`,
+  reused unmodified (no stored `rogii_champion/` result is used). It was written to generate CNN input channels, not
   to predict alone. 3rd place's tuned HMM / PF scored 5.97 / 6.58 ft on *their* CV (row 19 below), so rows 6–9 are
   well below what a competition-grade tracker achieves. The paper must say so.
 - Rows 1–4 (`sota/scripts/classical_baselines.py`): hyperparameters tuned on 120 random training wells (seed 0), never
@@ -207,6 +208,9 @@ In plain words:
    tracker code was released (`codeofSolutions.txt` lists inference notebooks for 1st–3rd only).
 
 ## 3. Draft text for the paper
+
+**Superseded (2026-12-18):** the text in the manuscript is `sota/comparison_section.tex` (three seeds, the paper's k\*/bootstrap
+rule from `sota/scripts/compare_paper_rule.py`). The draft below is kept for its literature notes only.
 
 Citation keys: numbers in brackets are the draft's existing references. New references are marked [N#] and listed
 at the end of this section. **The draft cites DHGC twice ([29] and [39] are the same paper): merge them.**
